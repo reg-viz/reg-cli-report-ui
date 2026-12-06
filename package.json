@@ -7,21 +7,21 @@
   "scripts": {
     "build": "cross-env NODE_ENV=\"production\" npm-run-all clean -p build:source build:worker",
     "build-storybook": "storybook build",
-    "build:source": "yarn vite:source build",
-    "build:worker": "yarn vite:worker build",
+    "build:source": "pnpm vite:source build",
+    "build:worker": "pnpm vite:worker build",
     "clean": "rimraf dist",
     "dev": "run-p dev:source dev:worker",
-    "dev:huge": "VITE_ENABLED_HUGE=true yarn dev",
-    "dev:source": "yarn vite:source",
-    "dev:worker": "yarn build:worker --watch --mode development",
+    "dev:huge": "VITE_ENABLED_HUGE=true pnpm dev",
+    "dev:source": "pnpm vite:source",
+    "dev:worker": "pnpm build:worker --watch --mode development",
     "format": "run-s format:script format:prettier",
     "format:prettier": "prettier --write .",
-    "format:script": "yarn lint:script --fix",
+    "format:script": "pnpm lint:script --fix",
     "lint": "run-p lint:*",
     "lint:prettier": "prettier --check .",
     "lint:script": "eslint .",
     "prepare": "husky",
-    "scaffold": "yarn scaffdog generate",
+    "scaffold": "pnpm scaffdog generate",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "test": "vitest run",
@@ -41,10 +41,6 @@
       "prettier-plugin-packagejson"
     ],
     "singleQuote": true
-  },
-  "resolutions": {
-    "jackspeak": "2.1.1",
-    "strip-ansi": "6.0.1"
   },
   "dependencies": {
     "@vanilla-extract/css": "^1.14.2",
@@ -69,6 +65,8 @@
     "x-img-diff-js": "^0.3.5"
   },
   "devDependencies": {
+    "@eslint/js": "8.57.0",
+    "@storybook/addon-actions": "^8.0.9",
     "@storybook/addon-essentials": "^8.0.9",
     "@storybook/addon-interactions": "^8.0.9",
     "@storybook/blocks": "^8.0.9",
@@ -105,5 +103,6 @@
     "vite": "^5.2.14",
     "vite-plugin-static-copy": "^1.0.3",
     "vitest": "^1.5.2"
-  }
+  },
+  "packageManager": "pnpm@12.26.0"
 }
