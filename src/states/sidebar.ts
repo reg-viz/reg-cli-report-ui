@@ -1,8 +1,8 @@
 import { atom, useAtom, useAtomValue } from 'jotai';
 import { useCallback, useMemo } from 'react';
+import { BreakPoint } from '../styles/variables.css';
 import type { RegLink } from '../types/reg';
 import { toStructualItems } from '../utils/transformer';
-import { BreakPoint } from '../styles/variables.css';
 import { useEntities } from './entity';
 
 const openAtom = atom(

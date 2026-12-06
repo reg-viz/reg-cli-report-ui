@@ -1,6 +1,6 @@
-import React, { createContext } from 'react';
 import type { History } from 'history';
 import history from 'history/browser';
+import React, { createContext } from 'react';
 
 export type HistoryContextValue = History;
 

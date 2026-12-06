@@ -1,12 +1,12 @@
 import debounce from 'debounce';
 import mitt from 'mitt';
-import type { XIMGDiffConfig } from './types/reg';
 import type {
   WorkerEvent,
   WorkerEventDataPayload,
   WorkerEventDataPayloadMap,
 } from './types/event';
 import { WorkerEventType } from './types/event';
+import type { XIMGDiffConfig } from './types/reg';
 
 const fromCanvas = (img: HTMLImageElement): ImageData => {
   const canvas = document.createElement('canvas');

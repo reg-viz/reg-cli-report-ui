@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { Color } from '../../styles/variables.css';
 import type { RegEntity } from '../../types/reg';
 import { IconButton } from '../IconButton';
 import { Image } from '../Image';
@@ -8,7 +9,6 @@ import { MoreIcon } from '../icons/MoreIcon';
 import { BaseButton } from '../internal/BaseButton';
 import { Ellipsis } from '../internal/Ellipsis';
 import { Transparent } from '../internal/Transparent';
-import { Color } from '../../styles/variables.css';
 import * as styles from './Card.css';
 
 const imageSrc = (entity: RegEntity) => {

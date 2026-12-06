@@ -4,10 +4,10 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { MainAppId } from './constants';
 import './global.css';
-import type { RegData } from './types/reg';
-import { WorkerClient } from './worker-client';
 import { initializeEntityState } from './states/entity';
 import { initializeWorkerState } from './states/worker';
+import type { RegData } from './types/reg';
+import { WorkerClient } from './worker-client';
 
 const regData = (window as any)['__reg__'] as RegData;
 

@@ -1,7 +1,7 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
 import debounce from 'debounce';
-import { Space, BreakPoint } from '../../../../styles/variables.css';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useMedia } from '../../../../hooks/useMedia';
+import { Space, BreakPoint } from '../../../../styles/variables.css';
 
 const RESIZE_DEBOUNCE_MS = 32;
 

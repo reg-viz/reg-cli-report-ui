@@ -1,6 +1,6 @@
 import '../src/global.css';
-import React from 'react';
 import type { Preview } from '@storybook/react';
+import React from 'react';
 import { HistoryContextProvider } from '../src/context/HistoryContext';
 
 const preview: Preview = {

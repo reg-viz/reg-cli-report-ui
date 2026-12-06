@@ -1,9 +1,9 @@
 import React from 'react';
 import CSSTransition from 'react-transition-group/CSSTransition';
 import SwitchTransition from 'react-transition-group/SwitchTransition';
+import { Duration } from '../../styles/variables.css';
 import { Snackbar } from '../Snackbar';
 import { Portal } from '../internal/Portal';
-import { Duration } from '../../styles/variables.css';
 import * as styles from './Notification.css';
 
 export type Props = {
