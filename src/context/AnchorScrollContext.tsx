@@ -10,7 +10,7 @@ export const AnchorScrollContext =
   React.createContext<AnchorScrollContextValue>({
     hash: '#',
     consumed: true,
-    consume: () => {}, // eslint-disable-line @typescript-eslint/no-empty-function
+    consume: () => {},
   });
 
 class HashValue implements AnchorScrollContextValue {
