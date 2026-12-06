@@ -103,6 +103,5 @@
     "vite": "^5.2.14",
     "vite-plugin-static-copy": "^1.0.3",
     "vitest": "^1.5.2"
-  },
-  "packageManager": "pnpm@12.26.0"
+  }
 }
