@@ -74,6 +74,11 @@ describe('findIssues', () => {
     ).toEqual([]);
     expect(
       messages(
+        'const n = `view`; RegExp(`a`, n); function f() { const n = `d`; } for (let t = `v`; ;) {} { let t = `gv`; } RegExp(`b`, t);',
+      ),
+    ).toEqual([]);
+    expect(
+      messages(
         'var n = `gv`; function g() { return RegExp(`c`, n); } function h(s) { try {} catch (n) {} if (s) { let n = 1; } return RegExp(`d`, n); } function k(f = `dg`) { return RegExp(`e`, f); }',
       ),
     ).toEqual([

@@ -207,6 +207,17 @@ const FUNCTIONS = new Set([
   'ArrowFunctionExpression',
 ]);
 
+// Nodes that scope `let`, `const`, classes and catch parameters.
+const BLOCKS = new Set([
+  'BlockStatement',
+  'ForStatement',
+  'ForInStatement',
+  'ForOfStatement',
+  'SwitchStatement',
+  'CatchClause',
+  'StaticBlock',
+]);
+
 // The names a declaration or a parameter binds: `a`, `{ b, c: d }`, `[e = 1, ...f]`.
 const patternNames = (node) => {
   if (!node) return [];
@@ -241,33 +252,43 @@ export const findIssues = (source) => {
     issues.push({ offset: node.start, message });
 
   // Minified code reuses short names in every function, so a variable is
-  // looked up in the function that declares it, not by name across the file.
-  // Block-scoped names (`let`, `const`, a catch parameter) are not tracked, so
-  // they resolve outward and merge with an outer variable of the same name:
-  // a finding too many rather than an outer pattern hidden by a block.
+  // looked up in the scope that declares it, not by name across the file:
+  // `var` and parameters in their function, `let`, `const`, classes and
+  // catch parameters in their block.
   const declared = new Map([[ast, new Set()]]);
-  const declare = (node, scope) => {
+  const bind = (scope, names) => {
+    for (const name of names) declared.get(scope).add(name);
+  };
+  const declare = (node, fn, block) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
-      for (const child of node) declare(child, scope);
+      for (const child of node) declare(child, fn, block);
       return;
     }
     if (FUNCTIONS.has(node.type)) {
       if (node.type === 'FunctionDeclaration' && node.id) {
-        declared.get(scope).add(node.id.name);
+        bind(block, [node.id.name]);
       }
       declared.set(node, new Set(node.params.flatMap(patternNames)));
-      declare(node.body, node);
+      declare(node.params, node, node);
+      declare(node.body, node, node);
       return;
     }
-    if (node.type === 'VariableDeclaration' && node.kind === 'var') {
-      for (const name of node.declarations.flatMap((d) => patternNames(d.id))) {
-        declared.get(scope).add(name);
-      }
+    let inner = block;
+    if (BLOCKS.has(node.type)) {
+      declared.set(node, new Set());
+      inner = node;
+      if (node.type === 'CatchClause') bind(node, patternNames(node.param));
     }
+    if (node.type === 'VariableDeclaration') {
+      const names = node.declarations.flatMap((d) => patternNames(d.id));
+      bind(node.kind === 'var' ? fn : block, names);
+    }
+    if (node.type === 'ClassDeclaration' && node.id)
+      bind(block, [node.id.name]);
     for (const [key, value] of Object.entries(node)) {
       if (key !== 'type' && value && typeof value === 'object') {
-        declare(value, scope);
+        declare(value, fn, inner);
       }
     }
   };
@@ -275,9 +296,13 @@ export const findIssues = (source) => {
   // The scope each identifier resolves to, and what is assigned (`=` or `+=`)
   // to each variable.
   const scopeOf = new WeakMap();
+  const scopeIds = new Map();
   const assigned = new Map();
-  const variable = (identifier) =>
-    `${identifier.name}@${scopeOf.get(identifier)?.start}`;
+  const variable = (identifier) => {
+    const scope = scopeOf.get(identifier);
+    if (!scopeIds.has(scope)) scopeIds.set(scope, scopeIds.size);
+    return `${identifier.name}@${scopeIds.get(scope)}`;
+  };
   const addAssigned = (identifier, node) => {
     const key = variable(identifier);
     if (!assigned.has(key)) assigned.set(key, []);
@@ -294,7 +319,7 @@ export const findIssues = (source) => {
       scopeOf.set(node, scope ?? ast);
       return;
     }
-    const inner = FUNCTIONS.has(node.type) ? [...chain, node] : chain;
+    const inner = declared.has(node) ? [...chain, node] : chain;
     for (const [key, value] of Object.entries(node)) {
       if (key !== 'type' && value && typeof value === 'object') {
         resolve(value, inner);
@@ -470,7 +495,7 @@ export const findIssues = (source) => {
     }
   };
 
-  declare(ast, ast);
+  declare(ast, ast, ast);
   resolve(ast, [ast]);
   walk(ast, new Set());
   return issues.sort((a, b) => a.offset - b.offset);
