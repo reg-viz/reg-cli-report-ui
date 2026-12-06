@@ -6,33 +6,77 @@ on:
   pull_request:
     types: [opened, synchronize]
 
+permissions: {}
+
 jobs:
   setup:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
 
   test:
     runs-on: ubuntu-latest
     needs: [setup]
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm test
 
   lint:
     runs-on: ubuntu-latest
     needs: [setup]
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm lint
 
   build:
     runs-on: ubuntu-latest
     needs: [setup]
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - run: pnpm build
+
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+
+  zizmor:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          version: 2026.12.3
+          install_args: zizmor
+      - run: zizmor --format=github .
+        env:
+          GH_TOKEN: ${{ github.token }}
