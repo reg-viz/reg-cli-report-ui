@@ -33,7 +33,7 @@ This repository only builds the UI; [reg-cli](https://github.com/reg-viz/reg-cli
 
 ## Architecture
 
-React 18 app, state in jotai, styles in vanilla-extract.
+React 19 app, state in jotai, styles in vanilla-extract.
 
 ```
 window.__reg__ (RegData)
@@ -55,7 +55,7 @@ window.__reg__ (RegData)
 
 - **Components**: one directory per component in `src/components/<Name>/` with `<Name>.tsx`, `<Name>.css.ts`, `<Name>.stories.tsx` and an `index.ts` that re-exports it. Parts used by one component only go under its `internal/`
 - **Styles**: vanilla-extract `*.css.ts`; shared colors and sizes are in `src/styles/variables.css.ts`
-- **JSX**: `"jsx": "react"` (classic runtime), so a `.tsx` file imports `React`
+- **JSX**: `tsconfig.json` has `"jsx": "react"` (classic runtime) for the type check, so a `.tsx` file imports `React`. The app and Vitest compile JSX with `@vitejs/plugin-react` (automatic runtime), where React 19 ignores `defaultProps` on function components, `forwardRef` and `memo` included: give defaults as parameter defaults, and pass a library component's defaults explicitly when it keeps them in `defaultProps` (react-remove-scroll's `enabled` and `removeScrollBar`). Storybook compiles with tsconfig's classic runtime, where `createElement` still applies `defaultProps`, so a story does not show that breakage
 - **Types**: `type`, not `interface` (`typescript/consistent-type-definitions`); `import type` for type-only imports
 - **Tests**: Vitest in `__tests__/` next to the code, with explicit imports from `vitest` (no globals). The default environment is Node; a test that renders adds `// @vitest-environment jsdom` at the top. jsdom has no layout, so libraries that measure the DOM (focus-trap) are mocked
 - **Fixtures**: build entities with `createRegEntity` from `src/mocks.ts`

@@ -24,7 +24,7 @@ type SK<T, K extends keyof T> = T[K] extends string ? K : never;
 type Props<T, K extends keyof T> = {
   items: T[];
   itemKey: SK<T, K>;
-  children: (props: { item: T; index: number }) => JSX.Element;
+  children: (props: { item: T; index: number }) => React.JSX.Element;
   gridOptions: GridStyleProperty | ({ media: string } & GridStyleProperty)[];
   cellHeight: number;
 };

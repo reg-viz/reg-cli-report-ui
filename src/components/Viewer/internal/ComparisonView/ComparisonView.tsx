@@ -46,8 +46,12 @@ export type Props = {
   defaultMode?: string;
 };
 
-export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
-  const [mode, setMode] = useState(defaultMode!);
+export const ComparisonView = ({
+  entity,
+  matching,
+  defaultMode = 'slide',
+}: Props) => {
+  const [mode, setMode] = useState(defaultMode);
   const [slideValue, setSlideValue] = useState(50);
   const [blendValue, setBlendValue] = useState(0.5);
   const [toggleValue, setToggleValue] = useState(false);
@@ -188,8 +192,4 @@ export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
       )}
     </div>
   );
-};
-
-ComparisonView.defaultProps = {
-  defaultMode: 'slide',
 };

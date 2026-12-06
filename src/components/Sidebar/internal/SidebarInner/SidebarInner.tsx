@@ -21,8 +21,8 @@ import { Toggle } from '../Toggle';
 import * as styles from './SidebarInner.css';
 
 export type Props = {
-  inputRef?: React.RefObject<HTMLInputElement>;
-  listRef?: React.RefObject<HTMLDivElement>;
+  inputRef?: React.RefObject<HTMLInputElement | null>;
+  listRef?: React.RefObject<HTMLDivElement | null>;
 };
 
 export const SidebarInner = ({ inputRef, listRef }: Props) => {
