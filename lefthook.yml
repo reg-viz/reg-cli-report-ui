@@ -1,0 +1,6 @@
+pre-commit:
+  jobs:
+    - name: format
+      glob: '*.{js,jsx,ts,tsx,css,md,yml,json}'
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true

@@ -14,13 +14,17 @@
     "noUnusedParameters": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": false
+    "emitDecoratorMetadata": false,
+    // tinykeys 2.x lists no "types" under "exports", so bundler resolution misses its typings.
+    "paths": {
+      "tinykeys": ["./node_modules/tinykeys/dist/tinykeys.d.ts"]
+    }
   },
-  "include": ["src/**/*", "types/**/*.d.ts"],
+  "include": ["src/**/*", "types/**/*.d.ts", ".storybook/**/*"],
   "exclude": ["node_modules"]
 }
