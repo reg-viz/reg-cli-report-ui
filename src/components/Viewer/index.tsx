@@ -1,4 +1,3 @@
-import type { Location } from 'history';
 import qs from 'query-string';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
@@ -7,6 +6,7 @@ import { useWorkerClient } from '../../states/worker';
 import type { WorkerEventDataPayload } from '../../types/event';
 import { WorkerEventType } from '../../types/event';
 import type { Matching, RegEntity } from '../../types/reg';
+import type { Location } from '../../utils/history';
 import { Viewer as Component } from './Viewer';
 
 type Current = {
@@ -84,9 +84,7 @@ const Renderer = () => {
 
     sync(history.location);
 
-    return history.listen(({ location }) => {
-      sync(location);
-    });
+    return history.listen(sync);
   }, [history]); /* eslint-disable-line react-hooks/exhaustive-deps */
 
   const open = useCallback(

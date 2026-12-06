@@ -1,18 +1,14 @@
-import {
-  clearAllBodyScrollLocks,
-  disableBodyScroll,
-  enableBodyScroll,
-} from 'body-scroll-lock';
 import type { FocusTrap } from 'focus-trap';
 import { createFocusTrap } from 'focus-trap';
-import React, { useCallback, useEffect, useRef } from 'react';
-import CSSTransition from 'react-transition-group/CSSTransition';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { RemoveScroll } from 'react-remove-scroll';
 import { useKey } from '../../../../hooks/useKey';
 import {
   useSidebarMutators,
   useSidebarState,
 } from '../../../../states/sidebar';
 import { Duration } from '../../../../styles/variables.css';
+import { CSSTransition } from '../../../internal/CSSTransition';
 import type { Props } from '../../types';
 import { SidebarInner } from '../SidebarInner';
 import * as styles from './Mobile.css';
@@ -23,9 +19,12 @@ export const Mobile = (props: Props) => {
   const { isOpen } = useSidebarState();
   const { close } = useSidebarMutators();
 
+  // One element per render of this component, so the transition's own re-renders (one per
+  // class change) stop here instead of rendering the whole list again.
+  const inner = useMemo(() => <SidebarInner {...props} />, [props]);
+
   const focusRef = useRef<FocusTrap | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
 
   const handleBackdropClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -44,8 +43,6 @@ export const Mobile = (props: Props) => {
     focusRef.current = createFocusTrap(wrapper, {});
 
     return () => {
-      clearAllBodyScrollLocks();
-
       if (focusRef.current != null) {
         focusRef.current.deactivate();
       }
@@ -53,18 +50,15 @@ export const Mobile = (props: Props) => {
   }, []);
 
   useEffect(() => {
-    const { current: scroller } = scrollerRef;
     const { current: focus } = focusRef;
-    if (scroller == null || focus == null) {
+    if (focus == null) {
       return;
     }
 
     if (isOpen) {
       focus.activate();
-      disableBodyScroll(scroller);
     } else {
       focus.deactivate();
-      enableBodyScroll(scroller);
     }
   }, [isOpen]);
 
@@ -78,23 +72,31 @@ export const Mobile = (props: Props) => {
     <CSSTransition
       appear
       classNames="sidebar"
-      in={isOpen}
+      open={isOpen}
       timeout={{
         enter: Duration.SLIDE_IN,
         exit: Duration.SLIDE_OUT,
       }}
     >
-      <div ref={wrapperRef}>
-        <div className={styles.inner}>
-          <SidebarInner {...props} scrollerRef={scrollerRef} />
-        </div>
-        <button
-          className={styles.backdrop}
-          type="button"
-          aria-label="Close sidebar"
-          onClick={handleBackdropClick}
-        />
-      </div>
+      {(className) => (
+        <RemoveScroll
+          ref={wrapperRef}
+          forwardProps
+          enabled={isOpen}
+          removeScrollBar
+          allowPinchZoom
+        >
+          <div className={className}>
+            <div className={styles.inner}>{inner}</div>
+            <button
+              className={styles.backdrop}
+              type="button"
+              aria-label="Close sidebar"
+              onClick={handleBackdropClick}
+            />
+          </div>
+        </RemoveScroll>
+      )}
     </CSSTransition>
   );
 };

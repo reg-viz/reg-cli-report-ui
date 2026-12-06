@@ -1,7 +1,5 @@
 import { clsx } from 'clsx';
 import React, { useCallback, useState } from 'react';
-import CSSTransition from 'react-transition-group/CSSTransition';
-import SwitchTransition from 'react-transition-group/SwitchTransition';
 import { Color, Duration } from '../../../../styles/variables.css';
 import { typography } from '../../../../styles/variables.css';
 import type { Matching, RegEntity } from '../../../../types/reg';
@@ -11,6 +9,7 @@ import { Slider } from '../../../Slider';
 import { Switch } from '../../../Switch';
 import { FrameLeftHalfIcon } from '../../../icons/FrameLeftHalfIcon';
 import { FrameRightHalfIcon } from '../../../icons/FrameRightHalfIcon';
+import { SwitchTransition } from '../../../internal/SwitchTransition';
 import { Blend } from './Blend';
 import * as styles from './ComparisonView.css';
 import { Diff } from './Diff';
@@ -42,18 +41,12 @@ const modes = [
 ];
 
 export type Props = {
-  scrollerRef?: React.Ref<HTMLDivElement>;
   entity: RegEntity;
   matching: Matching | null;
   defaultMode?: string;
 };
 
-export const ComparisonView = ({
-  scrollerRef,
-  entity,
-  matching,
-  defaultMode,
-}: Props) => {
+export const ComparisonView = ({ entity, matching, defaultMode }: Props) => {
   const [mode, setMode] = useState(defaultMode!);
   const [slideValue, setSlideValue] = useState(50);
   const [blendValue, setBlendValue] = useState(0.5);
@@ -77,7 +70,7 @@ export const ComparisonView = ({
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.comparisonImage} ref={scrollerRef}>
+      <div className={styles.comparisonImage}>
         <div className={styles.comparisonImageInnerV}>
           <div className={styles.comparisonImageInnerH}>
             {entity.variant === 'changed' && (
@@ -129,16 +122,16 @@ export const ComparisonView = ({
 
       {entity.variant === 'changed' && (
         <div className={styles.comparisonMode}>
-          <SwitchTransition>
-            <CSSTransition
-              key={mode}
-              classNames="control"
-              timeout={{
-                enter: Duration.FADE_IN,
-                exit: Duration.FADE_OUT,
-              }}
-            >
-              <div className={styles.controlWrapper}>
+          <SwitchTransition
+            transitionKey={mode}
+            classNames="control"
+            timeout={{
+              enter: Duration.FADE_IN,
+              exit: Duration.FADE_OUT,
+            }}
+          >
+            {(className) => (
+              <div className={clsx(styles.controlWrapper, className)}>
                 {mode === 'slide' && (
                   <div className={clsx(styles.control, styles.info)}>
                     <span className={styles.infoSide}>
@@ -183,7 +176,7 @@ export const ComparisonView = ({
                   </div>
                 )}
               </div>
-            </CSSTransition>
+            )}
           </SwitchTransition>
 
           <ChoiceGroup

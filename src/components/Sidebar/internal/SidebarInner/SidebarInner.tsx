@@ -1,6 +1,5 @@
 import React, { useCallback, useRef } from 'react';
 import { useKey } from '../../../../hooks/useKey';
-import { useMergeRefs } from '../../../../hooks/useMergeRefs';
 import { useEntities, useEntityFilter } from '../../../../states/entity';
 import {
   useSidebarEntities,
@@ -22,12 +21,11 @@ import { Toggle } from '../Toggle';
 import * as styles from './SidebarInner.css';
 
 export type Props = {
-  scrollerRef?: React.RefObject<HTMLDivElement>;
   inputRef?: React.RefObject<HTMLInputElement>;
   listRef?: React.RefObject<HTMLDivElement>;
 };
 
-export const SidebarInner = ({ scrollerRef, inputRef, listRef }: Props) => {
+export const SidebarInner = ({ inputRef, listRef }: Props) => {
   const [isFiltered, filter] = useEntityFilter();
   const { isOpen, links } = useSidebarState();
   const { toggle } = useSidebarMutators();
@@ -54,11 +52,9 @@ export const SidebarInner = ({ scrollerRef, inputRef, listRef }: Props) => {
     tryNextFocus(innerRef.current);
   });
 
-  const ref = useMergeRefs(innerRef, scrollerRef);
-
   return (
     <>
-      <div ref={ref} className={styles.inner} id="sidebar">
+      <div ref={innerRef} className={styles.inner} id="sidebar">
         <SearchBox
           inputRef={inputRef}
           placeholder="Filter by file name"

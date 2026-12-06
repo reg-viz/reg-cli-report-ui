@@ -2,10 +2,10 @@ import { clsx } from 'clsx';
 import debounce from 'debounce';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { findDOMNode } from 'react-dom';
-import { CSSTransition } from 'react-transition-group';
 import { Duration } from '../../styles/variables.css';
 import { tryFocus } from '../../utils/focus';
 import { findFocusable } from '../../utils/selector';
+import { CSSTransition } from '../internal/CSSTransition';
 import { Portal } from '../internal/Portal';
 import { Item } from './Item';
 import * as styles from './Menu.css';
@@ -260,32 +260,41 @@ export const Menu = ({
           mountOnEnter
           unmountOnExit
           classNames="menu"
-          in={open}
+          open={open}
           timeout={{
             enter: Duration.MEDIUM_IN,
             exit: Duration.MEDIUM_OUT,
           }}
         >
-          <div
-            ref={wrapperRef as any}
-            {...rest}
-            className={clsx(styles.wrapper, styles.placementOrigin[placement])}
-            id={id}
-            onKeyDown={handleKeydown}
-          >
+          {(className) => (
             <div
-              className={clsx(styles.scale, styles.placementOrigin[placement])}
+              ref={wrapperRef as any}
+              {...rest}
+              className={clsx(
+                styles.wrapper,
+                styles.placementOrigin[placement],
+                className,
+              )}
+              id={id}
+              onKeyDown={handleKeydown}
             >
               <div
                 className={clsx(
-                  styles.placementTranslate[placement],
-                  styles.opacity,
+                  styles.scale,
+                  styles.placementOrigin[placement],
                 )}
               >
-                <ul className={styles.list}>{children}</ul>
+                <div
+                  className={clsx(
+                    styles.placementTranslate[placement],
+                    styles.opacity,
+                  )}
+                >
+                  <ul className={styles.list}>{children}</ul>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </CSSTransition>
 
         {open && (

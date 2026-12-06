@@ -1,6 +1,8 @@
-import type { History } from 'history';
-import history from 'history/browser';
 import React, { createContext } from 'react';
+import type { History } from '../utils/history';
+import { createBrowserHistory } from '../utils/history';
+
+const history = createBrowserHistory();
 
 export type HistoryContextValue = History;
 
