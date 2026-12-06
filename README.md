@@ -21,6 +21,8 @@ $ mise install
 $ pnpm install
 ```
 
+`pnpm install` also installs the Git hooks managed by [lefthook](https://lefthook.dev) (`lefthook.yml`). If you set up the repository when it used husky, run `git config --unset core.hooksPath` once before installing.
+
 ## Available scripts
 
 The following list is scripts used during development.
@@ -41,21 +43,13 @@ $ pnpm build
 
 Generate the JavaScript file required to embed Report UI. This is usually called in [reg-viz/reg-cli][reg-cli].
 
-### `pnpm typecheck`
-
-```bash
-$ pnpm typecheck
-```
-
-Run static type checking using TypeScript.
-
 ### `pnpm lint`
 
 ```bash
 $ pnpm lint
 ```
 
-Run lint with oxlint and check formatting with oxfmt.
+Run lint and type checking with oxlint (backed by [tsrs](https://github.com/oxc-project/tsrs)) and check formatting with oxfmt.
 
 ### `pnpm format`
 
@@ -72,14 +66,6 @@ $ pnpm storybook
 ```
 
 Launch the component catalog with Storybook.
-
-### `pnpm scaffold`
-
-```bash
-$ pnpm scaffold
-```
-
-Generate a component template.
 
 ## Contribute
 
