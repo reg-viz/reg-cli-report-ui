@@ -1,4 +1,4 @@
-/* eslint-disable no-console, import/newline-after-import */
+/* eslint-disable no-console */
 import Fuse from 'fuse.js';
 import packageJson from 'x-img-diff-js/package.json';
 import { ModuleClass } from './detector-wrapper';
