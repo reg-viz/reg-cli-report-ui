@@ -73,8 +73,14 @@ describe('findIssues', () => {
       ),
     ).toEqual([]);
     expect(
-      messages('var n = `gv`; function g() { return RegExp(`c`, n); }'),
-    ).toEqual(['RegExp("c", …) uses the regex v flag']);
+      messages(
+        'var n = `gv`; function g() { return RegExp(`c`, n); } function h(s) { try {} catch (n) {} if (s) { let n = 1; } return RegExp(`d`, n); } function k(f = `dg`) { return RegExp(`e`, f); }',
+      ),
+    ).toEqual([
+      'RegExp("c", …) uses the regex v flag',
+      'RegExp("d", …) uses the regex v flag',
+      'RegExp("e", …) uses the regex d flag',
+    ]);
   });
 
   test('newer built-ins', () => {

@@ -242,7 +242,9 @@ export const findIssues = (source) => {
 
   // Minified code reuses short names in every function, so a variable is
   // looked up in the function that declares it, not by name across the file.
-  // `let` and `const` count as declared in their function.
+  // Block-scoped names (`let`, `const`, a catch parameter) are not tracked, so
+  // they resolve outward and merge with an outer variable of the same name:
+  // a finding too many rather than an outer pattern hidden by a block.
   const declared = new Map([[ast, new Set()]]);
   const declare = (node, scope) => {
     if (!node || typeof node !== 'object') return;
@@ -258,11 +260,8 @@ export const findIssues = (source) => {
       declare(node.body, node);
       return;
     }
-    if (node.type === 'VariableDeclarator') {
-      for (const name of patternNames(node.id)) declared.get(scope).add(name);
-    }
-    if (node.type === 'CatchClause' && node.param) {
-      for (const name of patternNames(node.param)) {
+    if (node.type === 'VariableDeclaration' && node.kind === 'var') {
+      for (const name of node.declarations.flatMap((d) => patternNames(d.id))) {
         declared.get(scope).add(name);
       }
     }
@@ -303,6 +302,10 @@ export const findIssues = (source) => {
     }
     if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier') {
       if (node.init) addAssigned(node.id, node.init);
+    }
+    // A parameter or destructuring default: `function f(n = "gv")`.
+    if (node.type === 'AssignmentPattern' && node.left.type === 'Identifier') {
+      addAssigned(node.left, node.right);
     }
     if (
       node.type === 'AssignmentExpression' &&
