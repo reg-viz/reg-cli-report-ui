@@ -51,6 +51,8 @@
   },
   "devDependencies": {
     "@storybook/react-vite": "^11.0.2",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/body-scroll-lock": "^3.1.2",
     "@types/imagesloaded": "^4.1.6",
     "@types/mousetrap": "^1.6.15",
@@ -62,6 +64,7 @@
     "@vanilla-extract/vite-plugin": "^5.2.6",
     "@vitejs/plugin-react": "^6.3.1",
     "cross-env": "^7.0.3",
+    "jsdom": "^31.0.1",
     "lefthook": "^2.3.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",

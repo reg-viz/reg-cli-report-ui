@@ -113,6 +113,32 @@ export const control = style({
   },
 });
 
+export const info = style({
+  justifyContent: 'space-between',
+  gap: Space * 1.5,
+  padding: `${Space * 1}px ${Space * 2.5}px`,
+  cursor: 'default',
+  userSelect: 'none',
+});
+
+export const infoSide = style({
+  display: 'flex',
+  flex: 'none',
+  alignItems: 'center',
+  gap: Space * 0.75,
+  whiteSpace: 'nowrap',
+});
+
+export const infoHint = style({
+  flex: '1 1 auto',
+  overflow: 'hidden',
+  color: tokens.color.textSub,
+  fontSize: tokens.fontSize.body3,
+  textAlign: 'center',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
 export const controlSlider = style({
   flex: '1 0 auto',
   padding: `0 ${Space * 2}px`,
