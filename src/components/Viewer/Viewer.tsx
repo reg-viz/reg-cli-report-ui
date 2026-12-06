@@ -131,6 +131,7 @@ export const Viewer = ({
   return (
     <Portal>
       <CSSTransition
+        appear
         in={entity != null}
         classNames="viewer"
         mountOnEnter
