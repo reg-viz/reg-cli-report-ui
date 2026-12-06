@@ -12,62 +12,70 @@ This repository is the Report UI of [reg-viz/reg-cli][reg-cli]
 ![close](./docs/images/close.png)
 ![viewer](./docs/images/viewer.png)
 
+## Setup
+
+This repository uses [pnpm](https://pnpm.io). The version is pinned in the `packageManager` field of `package.json`, and any pnpm v10 or later [installed globally](https://pnpm.io/installation) switches to it automatically. Do not use Corepack: the version bundled with Node.js 18 cannot run pnpm v12.
+
+```bash
+$ pnpm install
+```
+
 ## Available scripts
 
 The following list is scripts used during development.
 
-### `yarn dev`
+### `pnpm dev`
 
 ```bash
-$ yarn dev
+$ pnpm dev
 ```
 
 Launch the Report UI with the mock data.
 
-### `yarn build`
+### `pnpm build`
 
 ```bash
-$ yarn build
+$ pnpm build
 ```
 
 Generate the JavaScript file required to embed Report UI. This is usually called in [reg-viz/reg-cli][reg-cli].
 
-### `yarn typecheck`
+### `pnpm typecheck`
 
 ```bash
-$ yarn typecheck
+$ pnpm typecheck
 ```
 
 Run static type checking using TypeScript.
 
-### `yarn lint`
+### `pnpm lint`
 
 ```bash
-$ yarn lint
+$ pnpm lint
 ```
 
 Run Lint with ESLint.
 
-### `yarn format`
+### `pnpm format`
 
 ```bash
-$ yarn format
+$ pnpm format
 ```
 
 Format the source code using Prettier and ESLint.
 
-### `yarn storybook`
+### `pnpm storybook`
 
 ```bash
-$ yarn storybook
+$ pnpm storybook
 ```
 
 Launch the component catalog with Storybook.
 
-### `yarn scaffold`
+### `pnpm scaffold`
 
 ```bash
-$ yarn scaffold
+$ pnpm scaffold
 ```
 
 Generate a component template.
