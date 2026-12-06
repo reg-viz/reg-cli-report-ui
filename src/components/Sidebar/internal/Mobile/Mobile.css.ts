@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css';
-import { Space, tokens } from '../../../../styles/variables.css';
+import { Space, scrollBarGap, tokens } from '../../../../styles/variables.css';
 
 export const inner = style({
   position: 'fixed',
@@ -8,7 +8,7 @@ export const inner = style({
   bottom: 0,
   left: 0,
   zIndex: tokens.depth.sidebar,
-  width: `calc(100% - 44px - ${Space * 4}px)`,
+  width: `calc(100% - 44px - ${Space * 4}px - ${scrollBarGap})`,
   background: tokens.color.background,
   transitionProperty: 'box-shadow, transform',
   transitionTimingFunction: tokens.easing.standard,
