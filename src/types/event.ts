@@ -1,4 +1,5 @@
-import type { RegEntity, Matching } from './reg';
+import type { EntityGroups, FilterResult } from '../utils/filter';
+import type { Matching } from './reg';
 
 export enum WorkerEventType {
   // calculate
@@ -33,21 +34,11 @@ export type WorkerEventDataPayloadMap = {
     result: Matching;
   };
 
-  [WorkerEventType.INIT_FILTER]: {
-    newItems: RegEntity[];
-    passedItems: RegEntity[];
-    failedItems: RegEntity[];
-    deletedItems: RegEntity[];
-  };
+  [WorkerEventType.INIT_FILTER]: EntityGroups;
   [WorkerEventType.REQUEST_FILTER]: {
     input: string;
   };
-  [WorkerEventType.RESULT_FILTER]: {
-    newItems: RegEntity[];
-    passedItems: RegEntity[];
-    failedItems: RegEntity[];
-    deletedItems: RegEntity[];
-  };
+  [WorkerEventType.RESULT_FILTER]: FilterResult;
 };
 
 export type WorkerEventDataPayload<T extends WorkerEventType> =

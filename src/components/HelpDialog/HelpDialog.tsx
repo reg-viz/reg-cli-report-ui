@@ -62,6 +62,33 @@ export const HelpDialog = ({ ...rest }: Props) => (
           <Item description="Go to DELETED ITEMS" shortcuts={[['g', 'd']]} />
           <Item description="Go to PASSED ITEMS" shortcuts={[['g', 'p']]} />
 
+          <Title>Filter</Title>
+          <Item
+            description="Highlight the next / previous result"
+            shortcuts={['↓', '↑']}
+          />
+          <Item
+            description="Open the highlighted result"
+            shortcuts={['Enter']}
+          />
+          <Item description="Clear the filter" shortcuts={['Esc']} />
+
+          <Title>Filter syntax</Title>
+          <Item
+            description="Contains every word"
+            shortcuts={['button primary']}
+          />
+          <Item
+            description="Contains the word as typed"
+            shortcuts={["'tablet"]}
+          />
+          <Item
+            description="Does not contain the word"
+            shortcuts={['!group']}
+          />
+          <Item description="Starts with the word" shortcuts={['^pages']} />
+          <Item description="Ends with the word" shortcuts={['.png$']} />
+
           <Title>Viewer</Title>
           <Item description="Close Viewer" shortcuts={['Esc']} />
           <Item description="Next item" shortcuts={['→', 'l']} />

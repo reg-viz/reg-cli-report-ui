@@ -1,39 +1,56 @@
-import { atom, useAtom, useAtomValue } from 'jotai';
+import { atom, useAtomValue, useSetAtom } from 'jotai';
 import { useCallback } from 'react';
 import { WorkerEventType } from '../types/event';
 import type { RegData, RegEntity } from '../types/reg';
 import type { Store } from '../types/store';
+import type { EntityGroups, FilterResult } from '../utils/filter';
+import { emptyGroups, groupKeys, parseTerms } from '../utils/filter';
 import { toEntities } from '../utils/transformer';
 import type { WorkerClient } from '../worker-client';
 import { useWorkerClient } from './worker';
 
-type EntityState = {
-  new: RegEntity[];
-  passed: RegEntity[];
-  failed: RegEntity[];
-  deleted: RegEntity[];
-};
+const defaultEntityAtom = atom<EntityGroups>(emptyGroups());
 
-const defaultEntityAtom = atom<EntityState>({
-  new: [],
-  passed: [],
-  failed: [],
-  deleted: [],
-});
+const filterInputAtom = atom('');
 
-const entityAtom = atom<EntityState>({
-  new: [],
-  passed: [],
-  failed: [],
-  deleted: [],
+const filterResultAtom = atom<FilterResult | null>(null);
+
+const flatten = (groups: EntityGroups) =>
+  groupKeys.flatMap((key) => groups[key]);
+
+const entityAtom = atom((get) => {
+  const input = get(filterInputAtom);
+  const result = get(filterResultAtom);
+
+  // Until the first result for a query arrives, the unfiltered list stays.
+  if (input === '' || result == null) {
+    return {
+      isFiltered: false,
+      input: '',
+      matches: get(defaultEntityAtom),
+      fuzzy: emptyGroups(),
+    };
+  }
+
+  return {
+    isFiltered: true,
+    input: result.input,
+    matches: result.matches,
+    fuzzy: result.fuzzy,
+  };
 });
 
 const allEntitiesAtom = atom((get) => {
-  const entity = get(entityAtom);
-  return entity.failed.concat(entity.new, entity.deleted, entity.passed);
+  const { matches, fuzzy } = get(entityAtom);
+  return flatten(matches).concat(flatten(fuzzy));
 });
 
-const filteredAtom = atom(false);
+const termsAtom = atom((get) => parseTerms(get(entityAtom).input));
+
+const defaultItemsAtom = atom((get) => flatten(get(defaultEntityAtom)));
+
+/** The filter result the filter box points at; Enter opens it in the Viewer. */
+const highlightedIdAtom = atom<string | null>(null);
 
 export const initializeEntityState = (
   store: Store,
@@ -48,70 +65,72 @@ export const initializeEntityState = (
 
   const diffExtension = data.diffImageExtension ?? 'png';
 
-  store.set(defaultEntityAtom, {
+  const groups: EntityGroups = {
     new: toEntities('new', dirs, data.newItems, diffExtension),
     passed: toEntities('passed', dirs, data.passedItems, diffExtension),
     failed: toEntities('changed', dirs, data.failedItems, diffExtension),
     deleted: toEntities('deleted', dirs, data.deletedItems, diffExtension),
-  });
+  };
 
-  const defaultEntity = store.get(defaultEntityAtom);
+  store.set(defaultEntityAtom, groups);
 
-  store.set(entityAtom, {
-    ...defaultEntity,
-    ...store.get(defaultEntityAtom),
-  });
-
-  worker.requestFilterInit({
-    newItems: defaultEntity.new,
-    passedItems: defaultEntity.passed,
-    failedItems: defaultEntity.failed,
-    deletedItems: defaultEntity.deleted,
-  });
+  worker.requestFilterInit(groups);
 
   worker.subscribe(WorkerEventType.RESULT_FILTER, (payload) => {
-    store.set(entityAtom, {
-      new: payload.newItems,
-      passed: payload.passedItems,
-      failed: payload.failedItems,
-      deleted: payload.deletedItems,
-    });
+    // A result for an older query can arrive after the input changed.
+    if (payload.input === store.get(filterInputAtom)) {
+      store.set(filterResultAtom, payload);
+    }
   });
 };
 
-export const useEntities = () => {
+export type Entities = {
+  isFiltered: boolean;
+  /** The query the shown results were found for. */
+  input: string;
+  terms: string[][];
+  matches: EntityGroups;
+  fuzzy: EntityGroups;
+  /** Every shown item, matches first, in the order the sidebar and the main list show them. */
+  allItems: RegEntity[];
+};
+
+export const useEntities = (): Entities => {
   const entity = useAtomValue(entityAtom);
   const allItems = useAtomValue(allEntitiesAtom);
+  const terms = useAtomValue(termsAtom);
 
-  return {
-    newItems: entity.new,
-    passedItems: entity.passed,
-    failedItems: entity.failed,
-    deletedItems: entity.deleted,
-    allItems,
-  };
+  return { ...entity, terms, allItems };
 };
 
 export const useEntityFilter = () => {
   const worker = useWorkerClient();
-  const [isFiltered, setIsFiltered] = useAtom(filteredAtom);
+  const setInput = useSetAtom(filterInputAtom);
+  const setResult = useSetAtom(filterResultAtom);
 
-  const filter = useCallback(
-    (input: string) => {
-      if (worker == null) {
+  return useCallback(
+    (raw: string) => {
+      const input = raw.trim();
+
+      setInput(input);
+
+      if (input === '') {
+        setResult(null);
         return;
       }
 
-      const value = input.trim();
-
-      setIsFiltered(value !== '');
-
-      worker.requestFilter({
-        input: value,
-      });
+      worker.requestFilter({ input });
     },
-    [worker, setIsFiltered],
+    [worker, setInput, setResult],
   );
-
-  return [isFiltered, filter] as const;
 };
+
+/** Every item of the report by status, whatever the filter shows. */
+export const useDefaultGroups = () => useAtomValue(defaultEntityAtom);
+
+/** Every item of the report, whatever the filter shows. */
+export const useDefaultItems = () => useAtomValue(defaultItemsAtom);
+
+export const useHighlightedId = () => useAtomValue(highlightedIdAtom);
+
+export const useSetHighlightedId = () => useSetAtom(highlightedIdAtom);

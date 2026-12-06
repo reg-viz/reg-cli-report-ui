@@ -1,7 +1,11 @@
 import qs from 'query-string';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
-import { useEntities } from '../../states/entity';
+import {
+  useDefaultItems,
+  useEntities,
+  useSetHighlightedId,
+} from '../../states/entity';
 import { useWorkerClient } from '../../states/worker';
 import type { WorkerEventDataPayload } from '../../types/event';
 import { WorkerEventType } from '../../types/event';
@@ -12,21 +16,25 @@ import { Viewer as Component } from './Viewer';
 type Current = {
   entity: RegEntity | null;
   matching: Matching | null;
-  index: number;
 };
 
 const defaultCurrent: Current = {
   entity: null,
   matching: null,
-  index: -1,
 };
 
 export type Props = {};
 
 const Renderer = () => {
   const history = useHistory();
-  const { allItems } = useEntities();
+  const { allItems, isFiltered } = useEntities();
+  const defaultItems = useDefaultItems();
+  const setHighlightedId = useSetHighlightedId();
   const worker = useWorkerClient();
+
+  // The history listener is registered once, so it reads the items through a ref.
+  const defaultItemsRef = useRef(defaultItems);
+  defaultItemsRef.current = defaultItems;
 
   const seqRef = useRef(0);
   const [current, setCurrent] = useState<Current>(defaultCurrent);
@@ -69,13 +77,9 @@ const Renderer = () => {
       const id = query.id;
 
       if (typeof id === 'string' && id !== '') {
-        const index = allItems.findIndex((entity) => entity.id === id);
-        if (index > -1) {
-          setCurrent({
-            entity: allItems[index],
-            index,
-            matching: null,
-          });
+        const entity = defaultItemsRef.current.find((item) => item.id === id);
+        if (entity != null) {
+          setCurrent({ entity, matching: null });
         }
       } else {
         setCurrent(defaultCurrent);
@@ -85,7 +89,7 @@ const Renderer = () => {
     sync(history.location);
 
     return history.listen(sync);
-  }, [history]); /* eslint-disable-line react-hooks/exhaustive-deps */
+  }, [history]);
 
   const open = useCallback(
     (id: string) => {
@@ -94,23 +98,41 @@ const Renderer = () => {
     [history],
   );
 
+  // Derived from the shown items, so that previous / next follow the order the filter shows.
+  const index =
+    current.entity == null
+      ? -1
+      : allItems.findIndex((item) => item.id === current.entity?.id);
+
+  useEffect(() => {
+    if (isFiltered && current.entity != null) {
+      setHighlightedId(current.entity.id);
+    }
+  }, [isFiltered, current.entity, setHighlightedId]);
+
   const handleNext = useCallback(() => {
-    const index = current.index + 1;
-    if (index < allItems.length) {
-      open(allItems[index].id);
+    if (allItems.length === 0) {
+      return;
+    }
+    const next = index + 1;
+    if (next < allItems.length) {
+      open(allItems[next].id);
     } else {
       open(allItems[0].id);
     }
-  }, [open, allItems, current]);
+  }, [open, allItems, index]);
 
   const handlePrevious = useCallback(() => {
-    const index = current.index - 1;
-    if (index >= 0) {
-      open(allItems[index].id);
+    if (allItems.length === 0) {
+      return;
+    }
+    const previous = index - 1;
+    if (previous >= 0) {
+      open(allItems[previous].id);
     } else {
       open(allItems[allItems.length - 1].id);
     }
-  }, [open, allItems, current]);
+  }, [open, allItems, index]);
 
   const handleClose = useCallback(() => {
     history.push({ search: '' });
@@ -131,7 +153,7 @@ const Renderer = () => {
   return (
     <Component
       total={allItems.length}
-      current={current.index + 1}
+      current={index + 1}
       entity={current.entity}
       matching={current.matching}
       markersEnabled={markersEnabled}

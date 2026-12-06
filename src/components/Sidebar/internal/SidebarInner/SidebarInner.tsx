@@ -1,12 +1,13 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useKey } from '../../../../hooks/useKey';
-import { useEntities, useEntityFilter } from '../../../../states/entity';
+import { useDefaultGroups } from '../../../../states/entity';
 import {
   useSidebarEntities,
   useSidebarMutators,
   useSidebarState,
 } from '../../../../states/sidebar';
 import { Color } from '../../../../styles/variables.css';
+import { groupKeys } from '../../../../utils/filter';
 import { tryNextFocus, tryPreviousFocus } from '../../../../utils/focus';
 import { List } from '../../../List';
 import { PoweredBy } from '../../../PoweredBy';
@@ -16,9 +17,13 @@ import { SignChangedIcon } from '../../../icons/SignChangedIcon';
 import { SignDeletedIcon } from '../../../icons/SignDeletedIcon';
 import { SignNewIcon } from '../../../icons/SignNewIcon';
 import { SignPassedIcon } from '../../../icons/SignPassedIcon';
+import { FilterResults, listboxId, optionId } from '../FilterResults';
 import { Summary } from '../Summary';
 import { Toggle } from '../Toggle';
 import * as styles from './SidebarInner.css';
+import { useFilterBox } from './useFilterBox';
+
+const resultsId = 'filter-results';
 
 export type Props = {
   inputRef?: React.RefObject<HTMLInputElement | null>;
@@ -26,19 +31,28 @@ export type Props = {
 };
 
 export const SidebarInner = ({ inputRef, listRef }: Props) => {
-  const [isFiltered, filter] = useEntityFilter();
   const { isOpen, links } = useSidebarState();
   const { toggle } = useSidebarMutators();
   const sidebarEntity = useSidebarEntities();
-  const entity = useEntities();
   const innerRef = useRef<HTMLDivElement>(null);
-
-  const handleChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      filter(e.target.value);
-    },
-    [filter],
-  );
+  const {
+    entity,
+    limits,
+    highlightedId,
+    handleChange,
+    handleKeyDown,
+    handleShowMore,
+  } = useFilterBox();
+  const groups = useDefaultGroups();
+  const listboxes = (
+    [
+      ['matches', entity.matches],
+      ['fuzzy', entity.fuzzy],
+    ] as const
+  )
+    .filter(([, g]) => groupKeys.some((key) => g[key].length > 0))
+    .map(([block]) => listboxId(resultsId, block))
+    .join(' ');
 
   useKey(innerRef, ['ArrowUp', 'k'], (e) => {
     e.preventDefault();
@@ -58,42 +72,64 @@ export const SidebarInner = ({ inputRef, listRef }: Props) => {
         <SearchBox
           inputRef={inputRef}
           placeholder="Filter by file name"
+          role="combobox"
+          aria-label="Filter by file name"
+          aria-autocomplete="list"
+          aria-expanded={entity.isFiltered}
+          aria-controls={
+            entity.isFiltered && listboxes !== '' ? listboxes : undefined
+          }
+          aria-activedescendant={
+            highlightedId != null ? optionId(highlightedId) : undefined
+          }
           onChange={handleChange}
+          onKeyDown={handleKeyDown}
         />
 
         <Spacer variant="margin" x={3} />
 
         <div ref={listRef}>
-          <List header="SUMMARY">
-            <Summary
-              forceOpen={isFiltered}
-              label="CHANGED"
-              icon={<SignChangedIcon fill={Color.SIGN_CHANGED} />}
-              items={sidebarEntity.failedItems}
-              size={entity.failedItems.length}
+          {entity.isFiltered && (
+            <FilterResults
+              id={resultsId}
+              input={entity.input}
+              terms={entity.terms}
+              matches={entity.matches}
+              fuzzy={entity.fuzzy}
+              limits={limits}
+              highlightedId={highlightedId}
+              onShowMore={handleShowMore}
             />
-            <Summary
-              forceOpen={isFiltered}
-              label="NEW"
-              icon={<SignNewIcon fill={Color.SIGN_NEW} />}
-              items={sidebarEntity.newItems}
-              size={entity.newItems.length}
-            />
-            <Summary
-              forceOpen={isFiltered}
-              label="DELETED"
-              icon={<SignDeletedIcon fill={Color.SIGN_DELETED} />}
-              items={sidebarEntity.deletedItems}
-              size={entity.deletedItems.length}
-            />
-            <Summary
-              forceOpen={isFiltered}
-              label="PASSED"
-              icon={<SignPassedIcon fill={Color.SIGN_PASSED} />}
-              items={sidebarEntity.passedItems}
-              size={entity.passedItems.length}
-            />
-          </List>
+          )}
+          {/* Hidden rather than unmounted, so that the folders opened before filtering stay open. */}
+          <div hidden={entity.isFiltered}>
+            <List header="SUMMARY">
+              <Summary
+                label="CHANGED"
+                icon={<SignChangedIcon fill={Color.SIGN_CHANGED} />}
+                items={sidebarEntity.failedItems}
+                size={groups.failed.length}
+              />
+              <Summary
+                label="NEW"
+                icon={<SignNewIcon fill={Color.SIGN_NEW} />}
+                items={sidebarEntity.newItems}
+                size={groups.new.length}
+              />
+              <Summary
+                label="DELETED"
+                icon={<SignDeletedIcon fill={Color.SIGN_DELETED} />}
+                items={sidebarEntity.deletedItems}
+                size={groups.deleted.length}
+              />
+              <Summary
+                label="PASSED"
+                icon={<SignPassedIcon fill={Color.SIGN_PASSED} />}
+                items={sidebarEntity.passedItems}
+                size={groups.passed.length}
+              />
+            </List>
+          </div>
         </div>
 
         <Spacer variant="margin" x={3} />

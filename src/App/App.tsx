@@ -20,7 +20,9 @@ export type Props = {};
 export const App = () => {
   const { toggle: toggleSidebar } = useSidebarMutators();
 
-  const { newItems, failedItems, deletedItems, passedItems } = useEntities();
+  const { matches, fuzzy } = useEntities();
+  const has = (key: keyof typeof matches) =>
+    matches[key].length > 0 || fuzzy[key].length > 0;
 
   const [helpDialogOpen, setHelpDialogOpen] = useState(false);
 
@@ -59,25 +61,25 @@ export const App = () => {
   });
 
   useKey(null, ['g c'], () => {
-    if (failedItems.length > 0) {
+    if (has('failed')) {
       window.location.hash = 'changed';
     }
   });
 
   useKey(null, ['g n'], () => {
-    if (newItems.length > 0) {
+    if (has('new')) {
       window.location.hash = 'new';
     }
   });
 
   useKey(null, ['g d'], () => {
-    if (deletedItems.length > 0) {
+    if (has('deleted')) {
       window.location.hash = 'deleted';
     }
   });
 
   useKey(null, ['g p'], () => {
-    if (passedItems.length > 0) {
+    if (has('passed')) {
       window.location.hash = 'passed';
     }
   });

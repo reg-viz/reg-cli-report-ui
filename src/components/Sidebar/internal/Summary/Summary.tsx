@@ -1,25 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import type { RegStructualItem } from '../../../../types/reg';
 import { List } from '../../../List';
 
-const useForceOpen = (forceOpen: boolean) => {
-  const [open, setOpen] = useState(forceOpen);
-  const openCache = useRef(open);
-
-  useEffect(() => {
-    if (forceOpen) {
-      openCache.current = open;
-      setOpen(true);
-    } else {
-      setOpen(openCache.current);
-    }
-  }, [forceOpen]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  return [open, setOpen] as const;
-};
-
 export type Props = {
-  forceOpen: boolean;
   label: string;
   icon: React.ReactNode;
   items: RegStructualItem[];
@@ -27,17 +10,15 @@ export type Props = {
 };
 
 const SummaryListItem = ({
-  forceOpen,
   label,
   depth,
   item,
 }: {
-  forceOpen: boolean;
   label: string;
   depth: number;
   item: RegStructualItem;
 }) => {
-  const [open, setOpen] = useForceOpen(forceOpen);
+  const [open, setOpen] = useState(false);
 
   if (item.children.length > 0) {
     return (
@@ -49,12 +30,7 @@ const SummaryListItem = ({
         onChange={setOpen}
       >
         {/* eslint-disable-next-line @typescript-eslint/no-use-before-define */}
-        <SummaryList
-          forceOpen={forceOpen}
-          label={label}
-          depth={depth + 1}
-          items={item.children}
-        />
+        <SummaryList label={label} depth={depth + 1} items={item.children} />
       </List.Expandable>
     );
   }
@@ -75,7 +51,6 @@ const SummaryList = ({
   items,
   ...rest
 }: {
-  forceOpen: boolean;
   label: string;
   depth: number;
   items: RegStructualItem[];
@@ -87,8 +62,8 @@ const SummaryList = ({
   </>
 );
 
-export const Summary = ({ forceOpen, label, icon, items, size }: Props) => {
-  const [open, setOpen] = useForceOpen(forceOpen);
+export const Summary = ({ label, icon, items, size }: Props) => {
+  const [open, setOpen] = useState(false);
 
   if (items.length < 1) {
     return null;
@@ -103,12 +78,7 @@ export const Summary = ({ forceOpen, label, icon, items, size }: Props) => {
       icon={icon}
       onChange={setOpen}
     >
-      <SummaryList
-        forceOpen={forceOpen}
-        label={label}
-        depth={1}
-        items={items}
-      />
+      <SummaryList label={label} depth={1} items={items} />
     </List.Expandable>
   );
 };

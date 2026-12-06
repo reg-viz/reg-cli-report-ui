@@ -1,10 +1,9 @@
 /* eslint-disable no-console */
-import Fuse from 'fuse.js';
 import packageJson from 'x-img-diff-js/package.json';
 import { ModuleClass } from './detector-wrapper';
 import type { WorkerEvent, WorkerEventData } from './types/event';
 import { WorkerEventType } from './types/event';
-import type { RegEntity } from './types/reg';
+import { createEntityFilter } from './utils/filter';
 
 const ximgdiffVersionString = packageJson.version as string;
 const _self = self as any;
@@ -26,18 +25,7 @@ function version2number(version: string) {
 
 let loaded = false;
 let lastCalcData: WorkerEventData<WorkerEventType.REQUEST_CALC> | null = null;
-
-const cachedEntity: {
-  new: RegEntity[];
-  passed: RegEntity[];
-  failed: RegEntity[];
-  deleted: RegEntity[];
-} = {
-  new: [],
-  passed: [],
-  failed: [],
-  deleted: [],
-};
+let filterEntities: ReturnType<typeof createEntityFilter> | null = null;
 
 const calc = ({
   payload: { raw, img1, img2, actualSrc, expectedSrc, seq },
@@ -58,48 +46,6 @@ const calc = ({
           { width: img2.width, height: img2.height },
         ],
       },
-    },
-  });
-};
-
-const filter = ({
-  payload: { input },
-}: WorkerEventData<WorkerEventType.REQUEST_FILTER>) => {
-  // Return all items when empty input
-  if (!input) {
-    return _self.postMessage({
-      type: WorkerEventType.RESULT_FILTER,
-      payload: {
-        newItems: cachedEntity.new,
-        passedItems: cachedEntity.passed,
-        failedItems: cachedEntity.failed,
-        deletedItems: cachedEntity.deleted,
-      },
-    });
-  }
-
-  const search = (entities: RegEntity[]) => {
-    const fuse = new Fuse(entities, {
-      shouldSort: false,
-      isCaseSensitive: false,
-      findAllMatches: true,
-      location: 0,
-      distance: 100,
-      minMatchCharLength: 1,
-      threshold: 0.2,
-      keys: ['name'],
-    });
-
-    return fuse.search(input).map(({ item }) => item);
-  };
-
-  _self.postMessage({
-    type: WorkerEventType.RESULT_FILTER,
-    payload: {
-      newItems: search(cachedEntity.new),
-      passedItems: search(cachedEntity.passed),
-      failedItems: search(cachedEntity.failed),
-      deletedItems: search(cachedEntity.deleted),
     },
   });
 };
@@ -129,14 +75,16 @@ _self.addEventListener('message', ({ data }: WorkerEvent) => {
       break;
 
     case WorkerEventType.INIT_FILTER:
-      cachedEntity.new = data.payload.newItems;
-      cachedEntity.passed = data.payload.passedItems;
-      cachedEntity.failed = data.payload.failedItems;
-      cachedEntity.deleted = data.payload.deletedItems;
+      filterEntities = createEntityFilter(data.payload);
       break;
 
     case WorkerEventType.REQUEST_FILTER:
-      filter(data);
+      if (filterEntities != null) {
+        _self.postMessage({
+          type: WorkerEventType.RESULT_FILTER,
+          payload: filterEntities(data.payload.input),
+        });
+      }
       break;
   }
 });
