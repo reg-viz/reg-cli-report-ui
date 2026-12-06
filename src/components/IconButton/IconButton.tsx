@@ -1,5 +1,5 @@
-import React, { forwardRef } from 'react';
 import { clsx } from 'clsx';
+import React, { forwardRef } from 'react';
 import type { Modify } from '../../utils/types';
 import type { Props as BaseButtonProps } from '../internal/BaseButton';
 import { BaseButton } from '../internal/BaseButton';

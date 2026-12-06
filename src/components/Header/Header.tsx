@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
 import { useMedia } from '../../hooks/useMedia';
+import { BreakPoint, Color } from '../../styles/variables.css';
 import type { RegVariant } from '../../types/reg';
 import { IconButton } from '../IconButton';
 import { Sign } from '../Sign';
 import { Switch } from '../Switch';
 import { CloseIcon } from '../icons/CloseIcon';
 import { Ellipsis } from '../internal/Ellipsis';
-import { BreakPoint, Color } from '../../styles/variables.css';
 import * as styles from './Header.css';
 
 export type Props = {

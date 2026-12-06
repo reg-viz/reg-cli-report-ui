@@ -55,7 +55,7 @@ Run static type checking using TypeScript.
 $ pnpm lint
 ```
 
-Run Lint with ESLint.
+Run lint with oxlint and check formatting with oxfmt.
 
 ### `pnpm format`
 
@@ -63,7 +63,7 @@ Run Lint with ESLint.
 $ pnpm format
 ```
 
-Format the source code using Prettier and ESLint.
+Fix lint errors with oxlint and format the source code with oxfmt.
 
 ### `pnpm storybook`
 

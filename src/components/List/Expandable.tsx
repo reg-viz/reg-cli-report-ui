@@ -1,10 +1,10 @@
 import { clsx } from 'clsx';
 import React, { useCallback, useEffect, useState } from 'react';
+import { Color, Duration } from '../../styles/variables.css';
 import { ArrowUpIcon } from '../icons/ArrowUpIcon';
 import { BaseButton } from '../internal/BaseButton';
 import { Collapse } from '../internal/Collapse';
 import { Ellipsis } from '../internal/Ellipsis';
-import { Color, Duration } from '../../styles/variables.css';
 import * as styles from './Expandable.css';
 
 export type Props = React.PropsWithChildren<{

@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useMedia } from '../../hooks/useMedia';
-import { BreakPoint } from '../../styles/variables.css';
 import { usePrevious } from '../../hooks/usePrevious';
 import { useSidebarMutators } from '../../states/sidebar';
+import { BreakPoint } from '../../styles/variables.css';
 import { Desktop } from './internal/Desktop';
 import { Mobile } from './internal/Mobile';
 import type { Props } from './types';

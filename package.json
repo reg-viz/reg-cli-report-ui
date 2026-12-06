@@ -14,12 +14,12 @@
     "dev:huge": "VITE_ENABLED_HUGE=true pnpm dev",
     "dev:source": "pnpm vite:source",
     "dev:worker": "pnpm build:worker --watch --mode development",
-    "format": "run-s format:script format:prettier",
-    "format:prettier": "prettier --write .",
-    "format:script": "pnpm lint:script --fix",
+    "format": "run-s format:oxlint format:oxfmt",
+    "format:oxfmt": "oxfmt",
+    "format:oxlint": "oxlint --fix",
     "lint": "run-p lint:*",
-    "lint:prettier": "prettier --check .",
-    "lint:script": "eslint .",
+    "lint:oxfmt": "oxfmt --check",
+    "lint:oxlint": "oxlint",
     "prepare": "husky",
     "scaffold": "pnpm scaffdog generate",
     "storybook": "storybook dev -p 6006",
@@ -29,18 +29,6 @@
     "typecheck": "tsc",
     "vite:source": "vite -c vite.config.source.js",
     "vite:worker": "vite -c vite.config.worker.js"
-  },
-  "lint-staged": {
-    "*.{js,jsx,ts,tsx,css,md,yml,json}": [
-      "prettier --write"
-    ]
-  },
-  "browserslist": "> 1%, not dead, not IE <= 11, not OperaMini all",
-  "prettier": {
-    "plugins": [
-      "prettier-plugin-packagejson"
-    ],
-    "singleQuote": true
   },
   "dependencies": {
     "@vanilla-extract/css": "^1.14.2",
@@ -65,7 +53,6 @@
     "x-img-diff-js": "^0.3.5"
   },
   "devDependencies": {
-    "@eslint/js": "8.57.0",
     "@storybook/addon-actions": "^8.0.9",
     "@storybook/addon-essentials": "^8.0.9",
     "@storybook/addon-interactions": "^8.0.9",
@@ -84,24 +71,23 @@
     "@vanilla-extract/vite-plugin": "^4.0.7",
     "@vitejs/plugin-react": "^4.2.1",
     "cross-env": "^7.0.3",
-    "eslint": "8.57.0",
-    "eslint-config-prettier": "^9.1.0",
-    "eslint-plugin-import": "^2.29.1",
-    "eslint-plugin-react": "^7.34.1",
-    "eslint-plugin-react-hooks": "^4.6.2",
-    "globals": "^15.1.0",
     "husky": "^9.0.11",
     "lint-staged": "^15.2.2",
     "npm-run-all2": "^6.1.2",
-    "prettier": "^3.2.4",
-    "prettier-plugin-packagejson": "2.5.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "rimraf": "^5.0.5",
     "scaffdog": "^3.0.0",
     "storybook": "^8.0.9",
     "typescript": "^5.4.5",
-    "typescript-eslint": "^7.7.1",
     "vite": "^5.2.14",
     "vite-plugin-static-copy": "^1.0.3",
     "vitest": "^1.5.2"
-  }
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,css,md,yml,json}": [
+      "oxfmt --no-error-on-unmatched-pattern"
+    ]
+  },
+  "browserslist": "> 1%, not dead, not IE <= 11, not OperaMini all"
 }
