@@ -7,6 +7,8 @@ import type {
 } from './types/event';
 import { WorkerEventType } from './types/event';
 import type { XIMGDiffConfig } from './types/reg';
+import type { EntityGroups } from './utils/filter';
+import { createEntityFilter } from './utils/filter';
 
 const fromCanvas = (img: HTMLImageElement): ImageData => {
   const canvas = document.createElement('canvas');
@@ -46,6 +48,10 @@ export class WorkerClient {
   private _seq = 0;
   private _emitter = mitt<WorkerEventDataPayloadMap>();
   private _worker: Worker | null = null;
+  private _workerFailed = false;
+  private _filterGroups: EntityGroups | null = null;
+  private _localFilter: ReturnType<typeof createEntityFilter> | null = null;
+  private _lastFilterInput: string | null = null;
 
   public start(config: XIMGDiffConfig) {
     if (!config.workerUrl) {
@@ -59,6 +65,17 @@ export class WorkerClient {
       // NOP: ignore error if failed to instantiate worker.
       // ref: https://github.com/reg-viz/reg-cli/issues/506
     }
+
+    // A worker whose script fails to load (reg-cli writes worker.js only with `-X client`) is still
+    // constructed; the failure arrives later as an error event and earlier messages are lost.
+    // A runtime error in a loaded worker also lands here and moves filtering to the main thread,
+    // which gives the same results, only slower on large reports.
+    this._worker?.addEventListener('error', () => {
+      this._workerFailed = true;
+      if (this._lastFilterInput != null) {
+        this._filterLocally(this._lastFilterInput);
+      }
+    });
 
     this._worker?.addEventListener('message', ({ data }: WorkerEvent) => {
       switch (data.type) {
@@ -122,11 +139,10 @@ export class WorkerClient {
   public requestFilterInit(
     payload: WorkerEventDataPayload<WorkerEventType.INIT_FILTER>,
   ) {
-    if (this._worker == null) {
-      return;
-    }
+    this._filterGroups = payload;
+    this._localFilter = null;
 
-    this._worker.postMessage({
+    this._worker?.postMessage({
       type: WorkerEventType.INIT_FILTER,
       payload,
     });
@@ -134,7 +150,10 @@ export class WorkerClient {
 
   public requestFilter = debounce(
     (payload: WorkerEventDataPayload<WorkerEventType.REQUEST_FILTER>) => {
-      if (this._worker == null) {
+      this._lastFilterInput = payload.input;
+
+      if (this._worker == null || this._workerFailed) {
+        this._filterLocally(payload.input);
         return;
       }
 
@@ -145,6 +164,15 @@ export class WorkerClient {
     },
     200,
   );
+
+  private _filterLocally(input: string) {
+    if (this._filterGroups == null) {
+      return;
+    }
+
+    this._localFilter ??= createEntityFilter(this._filterGroups);
+    this._emitter.emit(WorkerEventType.RESULT_FILTER, this._localFilter(input));
+  }
 
   public subscribe<T extends WorkerEventType>(
     type: T,

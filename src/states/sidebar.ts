@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react';
 import { BreakPoint } from '../styles/variables.css';
 import type { RegLink } from '../types/reg';
 import { toStructualItems } from '../utils/transformer';
-import { useEntities } from './entity';
+import { useDefaultGroups } from './entity';
 
 const openAtom = atom(
   window.matchMedia(`(min-width: ${BreakPoint.MEDIUM}px)`).matches,
@@ -43,27 +43,25 @@ export const useSidebarMutators = () => {
   };
 };
 
+/** The unfiltered folder trees; the filtered results are shown as lists instead. */
 export const useSidebarEntities = () => {
-  const entity = useEntities();
+  const entity = useDefaultGroups();
 
-  const newItems = useMemo(
-    () => toStructualItems(entity.newItems),
-    [entity.newItems],
-  );
+  const newItems = useMemo(() => toStructualItems(entity.new), [entity.new]);
 
   const passedItems = useMemo(
-    () => toStructualItems(entity.passedItems),
-    [entity.passedItems],
+    () => toStructualItems(entity.passed),
+    [entity.passed],
   );
 
   const failedItems = useMemo(
-    () => toStructualItems(entity.failedItems),
-    [entity.failedItems],
+    () => toStructualItems(entity.failed),
+    [entity.failed],
   );
 
   const deletedItems = useMemo(
-    () => toStructualItems(entity.deletedItems),
-    [entity.deletedItems],
+    () => toStructualItems(entity.deleted),
+    [entity.deleted],
   );
 
   return {

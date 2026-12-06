@@ -23,7 +23,7 @@ export const findFocusable = (element: HTMLElement): HTMLElement[] => {
   for (let i = 0; i < childNodes.length; i += 1) {
     const node = childNodes[i];
 
-    if (!(node instanceof HTMLElement)) {
+    if (!(node instanceof HTMLElement) || node.hidden) {
       continue;
     }
 
@@ -45,7 +45,7 @@ export const findFirstFocusable = (
   for (let i = 0; i < childNodes.length; i += 1) {
     const node = childNodes[i];
 
-    if (!(node instanceof HTMLElement)) {
+    if (!(node instanceof HTMLElement) || node.hidden) {
       continue;
     }
 
@@ -68,7 +68,7 @@ export const findLastFocusable = (element: HTMLElement): HTMLElement | null => {
   for (let i = childNodes.length - 1; i >= 0; i -= 1) {
     const node = childNodes[i];
 
-    if (!(node instanceof HTMLElement)) {
+    if (!(node instanceof HTMLElement) || node.hidden) {
       continue;
     }
 
