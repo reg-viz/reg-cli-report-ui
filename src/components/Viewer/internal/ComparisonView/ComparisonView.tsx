@@ -1,13 +1,16 @@
+import { clsx } from 'clsx';
 import React, { useCallback, useState } from 'react';
 import CSSTransition from 'react-transition-group/CSSTransition';
 import SwitchTransition from 'react-transition-group/SwitchTransition';
-import { Duration } from '../../../../styles/variables.css';
+import { Color, Duration } from '../../../../styles/variables.css';
 import { typography } from '../../../../styles/variables.css';
 import type { Matching, RegEntity } from '../../../../types/reg';
 import { ChoiceGroup } from '../../../ChoiceGroup';
 import { Image } from '../../../Image';
 import { Slider } from '../../../Slider';
 import { Switch } from '../../../Switch';
+import { FrameLeftHalfIcon } from '../../../icons/FrameLeftHalfIcon';
+import { FrameRightHalfIcon } from '../../../icons/FrameRightHalfIcon';
 import { Blend } from './Blend';
 import * as styles from './ComparisonView.css';
 import { Diff } from './Diff';
@@ -137,18 +140,18 @@ export const ComparisonView = ({
             >
               <div className={styles.controlWrapper}>
                 {mode === 'slide' && (
-                  <div className={styles.control}>
-                    <span className={typography.subTitle3}>Before</span>
-                    <span className={styles.controlSlider}>
-                      <Slider
-                        min={0}
-                        max={100}
-                        step={1}
-                        value={slideValue}
-                        onChange={handleSlideChange}
-                      />
+                  <div className={clsx(styles.control, styles.info)}>
+                    <span className={styles.infoSide}>
+                      <FrameLeftHalfIcon fill={Color.TEXT_SUB} aria-hidden />
+                      <span className={typography.subTitle3}>Before</span>
                     </span>
-                    <span className={typography.subTitle3}>After</span>
+                    <span className={styles.infoHint}>
+                      Drag the image to compare
+                    </span>
+                    <span className={styles.infoSide}>
+                      <span className={typography.subTitle3}>After</span>
+                      <FrameRightHalfIcon fill={Color.TEXT_SUB} aria-hidden />
+                    </span>
                   </div>
                 )}
 

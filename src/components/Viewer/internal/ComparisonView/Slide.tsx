@@ -5,9 +5,16 @@ import { Markers } from './Markers';
 import * as styles from './Slide.css';
 import { useComparisonImage } from './useComparisonImage';
 
+// A touch has to travel this far sideways before it moves the divider, so a tap
+// leaves it alone and a vertical swipe stays a page scroll.
+const TOUCH_SLOP_PX = 6;
+
+const clamp = (value: number) => Math.min(100, Math.max(0, value));
+
 export type Props = {
   before: string;
   after: string;
+  /** Share of the canvas, from the left edge in percent, that shows the before image. */
   value: number;
   matching: Matching | null;
   onChange: (value: number) => void;
@@ -17,77 +24,125 @@ export const Slide = ({ before, after, value, matching, onChange }: Props) => {
   const { canvas, image } = useComparisonImage(before, after);
 
   const innerRef = useRef<HTMLDivElement>(null);
-  const rangeRef = useRef<HTMLInputElement>(null);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(100 - parseInt(e.target.value, 10));
-  };
 
   useEffect(() => {
     const inner = innerRef.current as HTMLDivElement;
 
-    const handleMousemove = (e: MouseEvent | TouchEvent) => {
-      const pageX =
-        ('touches' in e ? e.touches[0].pageX : e.pageX) - window.scrollX;
+    let drag: {
+      id: number;
+      x: number;
+      active: boolean;
+    } | null = null;
 
-      const { left } = inner.getBoundingClientRect();
-      const x = Math.min(Math.max(0, pageX - left), image.width);
-
-      onChange(100 - (x / image.width) * 100);
+    const update = (clientX: number) => {
+      const { left, width } = inner.getBoundingClientRect();
+      if (width > 0) {
+        onChange(clamp(((clientX - left) / width) * 100));
+      }
     };
 
-    const handleMousedown = (e: MouseEvent | TouchEvent) => {
-      e.stopPropagation();
-
-      if (rangeRef.current != null) {
-        rangeRef.current.focus();
+    const handlePointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) {
+        return;
       }
 
-      window.addEventListener('mousemove', handleMousemove, false);
-      window.addEventListener('touchmove', handleMousemove, false);
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        active: e.pointerType === 'mouse',
+      };
+
+      if (drag.active) {
+        inner.setPointerCapture(e.pointerId);
+        update(e.clientX);
+      }
     };
 
-    const handleMouseup = () => {
-      window.removeEventListener('mousemove', handleMousemove, false);
-      window.removeEventListener('touchmove', handleMousemove, false);
+    const handlePointerMove = (e: PointerEvent) => {
+      if (drag == null || drag.id !== e.pointerId) {
+        return;
+      }
+
+      if (!drag.active) {
+        if (Math.abs(e.clientX - drag.x) < TOUCH_SLOP_PX) {
+          return;
+        }
+        drag.active = true;
+        inner.setPointerCapture(e.pointerId);
+      }
+
+      update(e.clientX);
     };
 
-    inner.addEventListener('mousedown', handleMousedown, false);
-    inner.addEventListener('touchstart', handleMousedown, false);
-    window.addEventListener('mouseup', handleMouseup, false);
-    window.addEventListener('touchend', handleMouseup, false);
+    const handlePointerEnd = (e: PointerEvent) => {
+      if (drag != null && drag.id === e.pointerId) {
+        drag = null;
+      }
+    };
+
+    inner.addEventListener('pointerdown', handlePointerDown, false);
+    inner.addEventListener('pointermove', handlePointerMove, false);
+    inner.addEventListener('pointerup', handlePointerEnd, false);
+    inner.addEventListener('pointercancel', handlePointerEnd, false);
 
     return () => {
-      inner.removeEventListener('mousedown', handleMousedown, false);
-      inner.removeEventListener('touchstart', handleMousedown, false);
-      window.removeEventListener('mouseup', handleMouseup, false);
-      window.removeEventListener('touchend', handleMouseup, false);
-      window.removeEventListener('mousemove', handleMousemove, false);
-      window.removeEventListener('touchmove', handleMousemove, false);
+      inner.removeEventListener('pointerdown', handlePointerDown, false);
+      inner.removeEventListener('pointermove', handlePointerMove, false);
+      inner.removeEventListener('pointerup', handlePointerEnd, false);
+      inner.removeEventListener('pointercancel', handlePointerEnd, false);
     };
-  }, [image.width, onChange]);
+  }, [onChange]);
+
+  useEffect(() => {
+    const inner = innerRef.current as HTMLDivElement;
+
+    // A React onKeyDown cannot keep ← / → from also moving to the previous / next
+    // item: the Viewer binds them natively on an ancestor, which the event reaches
+    // before React's own listener runs.
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const step = e.shiftKey ? 10 : 1;
+      const next: Record<string, number> = {
+        ArrowLeft: value - step,
+        ArrowRight: value + step,
+        Home: 0,
+        End: 100,
+      };
+
+      if (!(e.key in next)) {
+        return;
+      }
+
+      e.preventDefault();
+      e.stopPropagation();
+      onChange(clamp(next[e.key]));
+    };
+
+    inner.addEventListener('keydown', handleKeyDown, false);
+
+    return () => {
+      inner.removeEventListener('keydown', handleKeyDown, false);
+    };
+  }, [value, onChange]);
+
+  const rounded = Math.round(value);
 
   return (
     <div
       className={styles.wrapper}
       style={{ visibility: image.loaded ? 'visible' : 'hidden' }}
     >
-      <div className={styles.inner} ref={innerRef} style={canvas}>
-        <input
-          ref={rangeRef}
-          className={styles.range}
-          type="range"
-          min={0}
-          max={100}
-          value={value}
-          data-mousetrap="ignore"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={value}
-          aria-label="Percent of revealed content"
-          onChange={handleChange}
-        />
-
+      <div
+        ref={innerRef}
+        className={styles.inner}
+        style={canvas}
+        tabIndex={0}
+        role="slider"
+        aria-label="Divider position (left: Before, right: After)"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={rounded}
+        aria-valuetext={`Before ${rounded}% / After ${100 - rounded}%`}
+      >
         <div
           className={styles.after}
           style={{
@@ -98,12 +153,18 @@ export const Slide = ({ before, after, value, matching, onChange }: Props) => {
           <Image
             ref={image.after.ref}
             src={after}
+            alt="After"
+            draggable={false}
             onLoad={image.after.handleLoad}
           />
           <Markers variant="after" matching={matching} />
         </div>
 
-        <div className={styles.frame} style={{ width: `${100 - value}%` }}>
+        <div
+          className={styles.frame}
+          style={{ width: `${value}%` }}
+          data-testid="slide-before-frame"
+        >
           <div
             className={styles.before}
             style={{
@@ -116,13 +177,15 @@ export const Slide = ({ before, after, value, matching, onChange }: Props) => {
             <Image
               ref={image.before.ref}
               src={before}
+              alt="Before"
+              draggable={false}
               onLoad={image.before.handleLoad}
             />
             <Markers variant="before" matching={matching} />
           </div>
         </div>
 
-        <span className={styles.handle} style={{ right: `${value}%` }}>
+        <span className={styles.handle} style={{ left: `${value}%` }}>
           <span className={styles.handleBar} />
         </span>
       </div>

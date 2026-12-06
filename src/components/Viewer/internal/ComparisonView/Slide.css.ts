@@ -9,19 +9,16 @@ export const wrapper = style({
 
 export const inner = style({
   position: 'relative',
-});
-
-export const range = style({
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  zIndex: 5,
-  margin: 0,
-  width: '100%',
-  height: '100%',
-  opacity: 0,
-  appearance: 'none',
-  touchAction: 'auto',
+  cursor: 'ew-resize',
+  outline: 'none',
+  touchAction: 'pan-y',
+  userSelect: 'none',
+  WebkitUserSelect: 'none',
+  selectors: {
+    '&:focus-visible': {
+      boxShadow: `0 0 0 3px ${tokens.color.brandAccent}`,
+    },
+  },
 });
 
 export const frame = style({
