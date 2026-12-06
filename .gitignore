@@ -136,3 +136,5 @@ $RECYCLE.BIN/
 # End of https://www.gitignore.io/api/osx,windows,node
 
 *storybook.log
+
+storybook-static

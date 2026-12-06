@@ -75,4 +75,45 @@ describe('Viewer', () => {
     expect(handlers.onMarkersToggle).toHaveBeenCalledTimes(1);
     expect(handlers.onRequestClose).toHaveBeenCalledTimes(1);
   });
+
+  // tinykeys 4 drops `repeat` events by default, which would stop a held key from paging.
+  test('keeps paging while ←/→ or h/l is held down', () => {
+    const app = document.createElement('div');
+    app.id = MainAppId;
+    document.body.appendChild(app);
+
+    const handlers = {
+      onNext: vi.fn(),
+      onPrevious: vi.fn(),
+      onRequestClose: vi.fn(),
+      onMarkersToggle: vi.fn(),
+    };
+
+    render(
+      <Viewer
+        total={5}
+        current={3}
+        entity={entity}
+        matching={null}
+        markersEnabled
+        {...handlers}
+      />,
+      { container: app },
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const hold = (key: string, code: string) => {
+      fireEvent.keyDown(dialog, { key, code });
+      fireEvent.keyDown(dialog, { key, code, repeat: true });
+      fireEvent.keyDown(dialog, { key, code, repeat: true });
+    };
+
+    hold('ArrowRight', 'ArrowRight');
+    hold('l', 'KeyL');
+    hold('ArrowLeft', 'ArrowLeft');
+    hold('h', 'KeyH');
+
+    expect(handlers.onNext).toHaveBeenCalledTimes(6);
+    expect(handlers.onPrevious).toHaveBeenCalledTimes(6);
+  });
 });
