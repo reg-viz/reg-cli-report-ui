@@ -1,0 +1,34 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "automerge": true,
+  "automergeType": "branch",
+  "major": {
+    "automerge": false
+  },
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
+  "github-actions": {
+    "enabled": false
+  },
+  "packageRules": [
+    {
+      "description": "tinykeys 4 uses regex lookbehind, which Safari before 16.4 cannot parse. build.target keeps Safari 14, Chrome 87, Firefox 78 and Edge 88, and Vite does not lower regex features.",
+      "matchPackageNames": ["tinykeys"],
+      "allowedVersions": "<4"
+    },
+    {
+      "description": "query-string 10 uses the regex v flag and Array.prototype.toSorted, which need Safari 17, Chrome 112 and Firefox 116. build.target keeps Safari 14, Chrome 87, Firefox 78 and Edge 88, and Vite does not lower regex features or polyfill built-ins.",
+      "matchPackageNames": ["query-string"],
+      "allowedVersions": "<10"
+    },
+    {
+      "description": "TypeScript 7 has no compiler API, so Storybook's Controls and the props tables in Docs come out empty. Storybook itself asks for TypeScript 6.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    }
+  ]
+}
