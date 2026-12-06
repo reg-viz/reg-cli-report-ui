@@ -6,10 +6,7 @@ const ignore = new Set(['input', 'select', 'textarea']);
 export type UseKeyCallback = (e: KeyboardEvent) => void;
 
 export const useKey = (
-  target:
-    | React.RefObject<HTMLElement>
-    | React.MutableRefObject<HTMLElement>
-    | null,
+  target: React.RefObject<HTMLElement | null> | null,
   keys: string[],
   callback: UseKeyCallback,
 ) => {

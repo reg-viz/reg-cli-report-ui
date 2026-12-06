@@ -1,7 +1,6 @@
 import { clsx } from 'clsx';
 import debounce from 'debounce';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { findDOMNode } from 'react-dom';
 import { Duration } from '../../styles/variables.css';
 import { tryFocus } from '../../utils/focus';
 import { findFocusable } from '../../utils/selector';
@@ -25,7 +24,7 @@ export type Placement =
 export type Props = {
   id: string;
   open: boolean;
-  anchor?: React.RefObject<any>;
+  anchor?: React.RefObject<HTMLElement | null>;
   placement?: Placement;
   children: React.ReactNode;
   onRequestClose?: () => void;
@@ -40,7 +39,7 @@ export const Menu = ({
   onRequestClose,
   ...rest
 }: Props) => {
-  const wrapperRef = useRef<HTMLDivElement>();
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const focusIndexRef = useRef(0);
   const focusableRef = useRef<HTMLElement[]>([]);
   const originalActiveElementRef = useRef<HTMLElement | null>(null);
@@ -54,12 +53,8 @@ export const Menu = ({
 
   const updatePosition = useCallback(() => {
     const { current: wrapper } = wrapperRef;
-    if (wrapper == null || anchor?.current == null) {
-      return;
-    }
-
-    const target = findDOMNode(anchor.current);
-    if (!(target instanceof HTMLElement)) {
+    const target = anchor?.current;
+    if (wrapper == null || target == null) {
       return;
     }
 
@@ -268,7 +263,7 @@ export const Menu = ({
         >
           {(className) => (
             <div
-              ref={wrapperRef as any}
+              ref={wrapperRef}
               {...rest}
               className={clsx(
                 styles.wrapper,

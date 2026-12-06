@@ -31,7 +31,7 @@ export type Props = {
 };
 
 export const Card = ({ href, entity, menus, onCopy }: Props) => {
-  const anchor = useRef<any>(null);
+  const anchor = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
 
   const handleMenuOpen = useCallback(
