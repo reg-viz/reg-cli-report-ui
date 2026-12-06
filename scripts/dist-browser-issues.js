@@ -201,6 +201,33 @@ const memberName = (node) => {
   return stringValue(node.property);
 };
 
+const FUNCTIONS = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+// The names a declaration or a parameter binds: `a`, `{ b, c: d }`, `[e = 1, ...f]`.
+const patternNames = (node) => {
+  if (!node) return [];
+  switch (node.type) {
+    case 'Identifier':
+      return [node.name];
+    case 'AssignmentPattern':
+      return patternNames(node.left);
+    case 'RestElement':
+      return patternNames(node.argument);
+    case 'ArrayPattern':
+      return node.elements.flatMap(patternNames);
+    case 'ObjectPattern':
+      return node.properties.flatMap((p) =>
+        patternNames(p.type === 'RestElement' ? p : p.value),
+      );
+    default:
+      return [];
+  }
+};
+
 const unwrapChain = (node) =>
   node.type === 'ChainExpression' ? node.expression : node;
 
@@ -213,36 +240,76 @@ export const findIssues = (source) => {
   const report = (node, message) =>
     issues.push({ offset: node.start, message });
 
-  // What is assigned (`=` or `+=`) to each name anywhere in the file. Minified
-  // names repeat across scopes, so this may hold values from other scopes: a
-  // pattern held in a variable is checked against all of them, not skipped.
-  const assigned = new Map();
-  const addAssigned = (name, node) => {
-    if (!assigned.has(name)) assigned.set(name, []);
-    assigned.get(name).push(node);
-  };
-  const collect = (node) => {
+  // Minified code reuses short names in every function, so a variable is
+  // looked up in the function that declares it, not by name across the file.
+  // `let` and `const` count as declared in their function.
+  const declared = new Map([[ast, new Set()]]);
+  const declare = (node, scope) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) {
-      for (const child of node) collect(child);
+      for (const child of node) declare(child, scope);
       return;
     }
-    if (
-      node.type === 'VariableDeclarator' &&
-      node.id.type === 'Identifier' &&
-      node.init
-    ) {
-      addAssigned(node.id.name, node.init);
+    if (FUNCTIONS.has(node.type)) {
+      if (node.type === 'FunctionDeclaration' && node.id) {
+        declared.get(scope).add(node.id.name);
+      }
+      declared.set(node, new Set(node.params.flatMap(patternNames)));
+      declare(node.body, node);
+      return;
+    }
+    if (node.type === 'VariableDeclarator') {
+      for (const name of patternNames(node.id)) declared.get(scope).add(name);
+    }
+    if (node.type === 'CatchClause' && node.param) {
+      for (const name of patternNames(node.param)) {
+        declared.get(scope).add(name);
+      }
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== 'type' && value && typeof value === 'object') {
+        declare(value, scope);
+      }
+    }
+  };
+
+  // The scope each identifier resolves to, and what is assigned (`=` or `+=`)
+  // to each variable.
+  const scopeOf = new WeakMap();
+  const assigned = new Map();
+  const variable = (identifier) =>
+    `${identifier.name}@${scopeOf.get(identifier)?.start}`;
+  const addAssigned = (identifier, node) => {
+    const key = variable(identifier);
+    if (!assigned.has(key)) assigned.set(key, []);
+    assigned.get(key).push(node);
+  };
+  const resolve = (node, chain) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const child of node) resolve(child, chain);
+      return;
+    }
+    if (node.type === 'Identifier') {
+      const scope = chain.findLast((s) => declared.get(s)?.has(node.name));
+      scopeOf.set(node, scope ?? ast);
+      return;
+    }
+    const inner = FUNCTIONS.has(node.type) ? [...chain, node] : chain;
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== 'type' && value && typeof value === 'object') {
+        resolve(value, inner);
+      }
+    }
+    if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier') {
+      if (node.init) addAssigned(node.id, node.init);
     }
     if (
       node.type === 'AssignmentExpression' &&
       (node.operator === '=' || node.operator === '+=') &&
       node.left.type === 'Identifier'
     ) {
-      addAssigned(node.left.name, node.right);
-    }
-    for (const [key, value] of Object.entries(node)) {
-      if (key !== 'type' && value && typeof value === 'object') collect(value);
+      addAssigned(node.left, node.right);
     }
   };
 
@@ -250,11 +317,10 @@ export const findIssues = (source) => {
   // conditional, and the strings assigned to a variable it names.
   const candidates = (node, seen = new Set()) => {
     if (node.type === 'Identifier') {
-      if (seen.has(node.name)) return [];
-      seen.add(node.name);
-      return (assigned.get(node.name) ?? []).flatMap((n) =>
-        candidates(n, seen),
-      );
+      const key = variable(node);
+      if (seen.has(key)) return [];
+      seen.add(key);
+      return (assigned.get(key) ?? []).flatMap((n) => candidates(n, seen));
     }
     if (
       node.type === 'ConditionalExpression' ||
@@ -401,7 +467,8 @@ export const findIssues = (source) => {
     }
   };
 
-  collect(ast);
+  declare(ast, ast);
+  resolve(ast, [ast]);
   walk(ast, new Set());
   return issues.sort((a, b) => a.offset - b.offset);
 };

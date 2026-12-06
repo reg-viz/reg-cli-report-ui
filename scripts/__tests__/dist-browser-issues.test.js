@@ -66,8 +66,15 @@ describe('findIssues', () => {
       'RegExp("y", …) uses the regex d flag',
       'RegExp(…) uses regex lookbehind',
     ]);
-    // Strings other than flags assigned to the same minified name elsewhere.
-    expect(messages('var n = `view`; RegExp(`a`, n)')).toEqual([]);
+    // A string that is not flags, and flags held by the same name in another function.
+    expect(
+      messages(
+        'var n = `view`; RegExp(`a`, n); function f() { var n = `d`; } function g(n) { return RegExp(`b`, n); }',
+      ),
+    ).toEqual([]);
+    expect(
+      messages('var n = `gv`; function g() { return RegExp(`c`, n); }'),
+    ).toEqual(['RegExp("c", …) uses the regex v flag']);
   });
 
   test('newer built-ins', () => {
