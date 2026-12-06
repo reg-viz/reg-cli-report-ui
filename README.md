@@ -14,9 +14,10 @@ This repository is the Report UI of [reg-viz/reg-cli][reg-cli]
 
 ## Setup
 
-This repository uses [pnpm](https://pnpm.io). The version is pinned in the `packageManager` field of `package.json`, and any pnpm v10 or later [installed globally](https://pnpm.io/installation) switches to it automatically. Do not use Corepack: the version bundled with Node.js 18 cannot run pnpm v12.
+This repository uses [mise](https://mise.jdx.dev) to install the versions of Node.js and [pnpm](https://pnpm.io) written in `mise.toml`.
 
 ```bash
+$ mise install
 $ pnpm install
 ```
 
