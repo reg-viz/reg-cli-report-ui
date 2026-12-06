@@ -1,8 +1,7 @@
-import { clearAllBodyScrollLocks, disableBodyScroll } from 'body-scroll-lock';
 import type { FocusTrap } from 'focus-trap';
 import { createFocusTrap } from 'focus-trap';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import CSSTransition from 'react-transition-group/CSSTransition';
+import { RemoveScroll } from 'react-remove-scroll';
 import { useKey } from '../../hooks/useKey';
 import { usePrevious } from '../../hooks/usePrevious';
 import { Color, Duration } from '../../styles/variables.css';
@@ -11,6 +10,7 @@ import { Header } from '../Header';
 import { IconButton } from '../IconButton';
 import { ArrowLeftIcon } from '../icons/ArrowLeftIcon';
 import { ArrowRightIcon } from '../icons/ArrowRightIcon';
+import { CSSTransition } from '../internal/CSSTransition';
 import { Portal } from '../internal/Portal';
 import { Transparent } from '../internal/Transparent';
 import * as styles from './Viewer.css';
@@ -43,7 +43,6 @@ export const Viewer = ({
   const [mounted, setMounted] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef<FocusTrap | null>(null);
   const previousEntity = usePrevious(entity);
 
@@ -83,7 +82,6 @@ export const Viewer = ({
 
   useEffect(() => {
     const { current: root } = rootRef;
-    const { current: scroller } = scrollerRef;
     if (root == null) {
       return;
     }
@@ -91,14 +89,8 @@ export const Viewer = ({
     if (mounted) {
       focusRef.current = createFocusTrap(root, {});
       focusRef.current.activate();
-      if (scroller != null) {
-        disableBodyScroll(scroller);
-      }
-    } else {
-      if (focusRef.current != null) {
-        focusRef.current.deactivate();
-      }
-      clearAllBodyScrollLocks();
+    } else if (focusRef.current != null) {
+      focusRef.current.deactivate();
     }
   }, [mounted]);
 
@@ -132,7 +124,7 @@ export const Viewer = ({
     <Portal>
       <CSSTransition
         appear
-        in={entity != null}
+        open={entity != null}
         classNames="viewer"
         mountOnEnter
         unmountOnExit
@@ -143,58 +135,70 @@ export const Viewer = ({
         onEnter={handleEnter}
         onExit={handleExit}
       >
-        <div
-          ref={rootRef}
-          tabIndex={entity == null ? -1 : 0}
-          role="dialog"
-          aria-modal="true"
-          aria-hidden={entity != null ? 'false' : 'true'}
-        >
-          <div className={styles.wrapper}>
-            <div className={styles.headerWrapper}>
-              {displayEntity != null && (
-                <Header
-                  variant={displayEntity.variant}
-                  title={displayEntity.name}
-                  current={current}
-                  max={total}
-                  markersEnabled={markersEnabled}
-                  onRequestClose={onRequestClose}
-                  onMarkersToggle={onMarkersToggle}
-                />
-              )}
-            </div>
+        {(className) => (
+          <RemoveScroll
+            ref={rootRef}
+            forwardProps
+            enabled={mounted}
+            removeScrollBar
+            allowPinchZoom
+          >
+            <div
+              className={className}
+              tabIndex={entity == null ? -1 : 0}
+              role="dialog"
+              aria-modal="true"
+              aria-hidden={entity != null ? 'false' : 'true'}
+            >
+              <div className={styles.wrapper}>
+                <div className={styles.headerWrapper}>
+                  {displayEntity != null && (
+                    <Header
+                      variant={displayEntity.variant}
+                      title={displayEntity.name}
+                      current={current}
+                      max={total}
+                      markersEnabled={markersEnabled}
+                      onRequestClose={onRequestClose}
+                      onMarkersToggle={onMarkersToggle}
+                    />
+                  )}
+                </div>
 
-            <div className={styles.body}>
-              {displayEntity != null && (
-                <ComparisonView
-                  scrollerRef={scrollerRef}
-                  entity={displayEntity}
-                  matching={matching}
-                />
-              )}
+                <div className={styles.body}>
+                  {displayEntity != null && (
+                    <ComparisonView
+                      entity={displayEntity}
+                      matching={matching}
+                    />
+                  )}
 
-              <div className={styles.previous}>
-                <IconButton
-                  aria-label="Previous Item"
-                  onClick={handlePreviousClick}
-                >
-                  <ArrowLeftIcon fill={Color.TEXT_BASE} />
-                </IconButton>
+                  <div className={styles.previous}>
+                    <IconButton
+                      aria-label="Previous Item"
+                      onClick={handlePreviousClick}
+                    >
+                      <ArrowLeftIcon fill={Color.TEXT_BASE} />
+                    </IconButton>
+                  </div>
+
+                  <div className={styles.next}>
+                    <IconButton
+                      aria-label="Next Item"
+                      onClick={handleNextClick}
+                    >
+                      <ArrowRightIcon fill={Color.TEXT_BASE} />
+                    </IconButton>
+                  </div>
+                </div>
+
+                <div className={styles.background}>
+                  <Transparent />
+                </div>
               </div>
-
-              <div className={styles.next}>
-                <IconButton aria-label="Next Item" onClick={handleNextClick}>
-                  <ArrowRightIcon fill={Color.TEXT_BASE} />
-                </IconButton>
-              </div>
             </div>
-
-            <div className={styles.background}>
-              <Transparent />
-            </div>
-          </div>
-        </div>
+          </RemoveScroll>
+        )}
       </CSSTransition>
     </Portal>
   );

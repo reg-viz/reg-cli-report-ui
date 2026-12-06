@@ -1,15 +1,20 @@
 import { style } from '@vanilla-extract/css';
-import { BreakPoint, Space, tokens } from '../../styles/variables.css';
+import {
+  BreakPoint,
+  Space,
+  scrollBarGap,
+  tokens,
+} from '../../styles/variables.css';
 
 export const wrapper = style({
   position: 'fixed',
-  right: Space * 2,
+  right: `calc(${Space * 2}px + ${scrollBarGap})`,
   bottom: Space * 2,
   left: Space * 2,
   zIndex: tokens.depth.notification,
   '@media': {
     [`(min-width: ${BreakPoint.SMALL}px)`]: {
-      left: '50%',
+      left: `calc(50% - ${scrollBarGap} / 2)`,
       right: 'auto',
       minWidth: 230,
       transform: 'translateX(-50%)',

@@ -3,6 +3,11 @@ import type { Enum } from '../utils/types';
 
 export const Space = 8;
 
+// While a scroll lock hides a classic scrollbar, react-remove-scroll keeps the page in place with
+// a body margin of the scrollbar width and sets this variable to it. A fixed element whose
+// position or width follows the viewport corrects by it, or it would jump by that width.
+export const scrollBarGap = 'var(--removed-body-scroll-bar-size, 0px)';
+
 export const Color = {
   BLACK: '#000000',
   WHITE: '#ffffff',

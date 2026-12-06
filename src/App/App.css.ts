@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css';
-import { Space, tokens } from '../styles/variables.css';
+import { Space, scrollBarGap, tokens } from '../styles/variables.css';
 
 export const brand = style({
   position: 'absolute',
@@ -20,7 +20,7 @@ export const content = style({
 
 export const help = style({
   position: 'fixed',
-  right: Space * 3,
+  right: `calc(${Space * 3}px + ${scrollBarGap})`,
   bottom: Space * 3,
   borderRadius: '50%',
   background: tokens.color.brandSecondary,

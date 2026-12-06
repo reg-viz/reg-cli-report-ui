@@ -1,6 +1,6 @@
 import { clsx } from 'clsx';
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import { useIntersection } from 'use-intersection';
+import { useIntersectedOnce } from '../../hooks/useIntersectedOnce';
 import { supportsLoading } from '../../supports';
 import { Spinner } from '../Spinner';
 import * as styles from './Image.css';
@@ -96,10 +96,7 @@ const ImmediatelyImage = forwardRef<HTMLImageElement, InnerProps>(
 
 const LazyImage = forwardRef<HTMLImageElement, InnerProps>((props, ref) => {
   const wrapperRef = useRef<HTMLSpanElement>(null);
-  const intersected = useIntersection(wrapperRef, {
-    rootMargin: '250px',
-    once: true,
-  });
+  const intersected = useIntersectedOnce(wrapperRef, '250px');
 
   return (
     <span ref={wrapperRef}>

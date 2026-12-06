@@ -1,5 +1,6 @@
+import { clsx } from 'clsx';
 import React, { useCallback, useRef } from 'react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
+import { CSSTransition } from '../CSSTransition';
 import * as styles from './Collapse.css';
 
 export type Props = Omit<
@@ -11,75 +12,57 @@ export type Props = Omit<
 };
 
 export const Collapse = ({ open, duration, children, ...rest }: Props) => {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  const applyPreAnimationStyles = useCallback((node: HTMLElement) => {
+  const applyPreAnimationStyles = useCallback(() => {
+    const { current: wrapper } = wrapperRef;
     const { current: body } = bodyRef;
+    if (wrapper == null) {
+      return;
+    }
 
-    node.style.height = `${body != null ? body.clientHeight : 0}px`;
+    wrapper.style.height = `${body != null ? body.clientHeight : 0}px`;
   }, []);
 
-  const clearInlineStyles = useCallback((node: HTMLElement) => {
-    node.style.height = '';
+  const clearInlineStyles = useCallback(() => {
+    const { current: wrapper } = wrapperRef;
+    if (wrapper == null) {
+      return;
+    }
+
+    wrapper.style.height = '';
   }, []);
-
-  const handleEnter = useCallback(
-    (node: HTMLElement) => {
-      applyPreAnimationStyles(node);
-    },
-    [applyPreAnimationStyles],
-  );
-
-  const handleEntered = useCallback(
-    (node: HTMLElement) => {
-      clearInlineStyles(node);
-    },
-    [clearInlineStyles],
-  );
-
-  const handleExit = useCallback(
-    (node: HTMLElement) => {
-      applyPreAnimationStyles(node);
-    },
-    [applyPreAnimationStyles],
-  );
-
-  const handleExiting = useCallback(
-    (node: HTMLElement) => {
-      clearInlineStyles(node);
-    },
-    [clearInlineStyles],
-  );
 
   return (
-    <TransitionGroup>
-      {open && (
-        <CSSTransition
-          key="collapse"
-          in={open}
-          classNames="collapse"
-          timeout={duration}
-          onEnter={handleEnter}
-          onEntered={handleEntered}
-          onExit={handleExit}
-          onExiting={handleExiting}
+    <CSSTransition
+      mountOnEnter
+      unmountOnExit
+      open={open}
+      classNames="collapse"
+      timeout={duration}
+      onEnter={applyPreAnimationStyles}
+      onEntered={clearInlineStyles}
+      onExit={applyPreAnimationStyles}
+      onExiting={clearInlineStyles}
+    >
+      {(className) => (
+        <div
+          {...rest}
+          ref={wrapperRef}
+          className={clsx(styles.wrapper, className)}
+          style={
+            {
+              '--collapse-duration-enter': `${duration.enter}ms`,
+              '--collapse-duration-exit': `${duration.exit}ms`,
+            } as React.CSSProperties
+          }
         >
-          <div
-            {...rest}
-            className={styles.wrapper}
-            style={
-              {
-                '--collapse-duration-enter': `${duration.enter}ms`,
-                '--collapse-duration-exit': `${duration.exit}ms`,
-              } as React.CSSProperties
-            }
-          >
-            <div className={styles.inner} ref={bodyRef}>
-              <div className={styles.innerBox}>{children}</div>
-            </div>
+          <div className={styles.inner} ref={bodyRef}>
+            <div className={styles.innerBox}>{children}</div>
           </div>
-        </CSSTransition>
+        </div>
       )}
-    </TransitionGroup>
+    </CSSTransition>
   );
 };
