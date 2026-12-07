@@ -1,4 +1,4 @@
-import { keyframes, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 
 // The arc is a circle of this radius in the SVG's own units; the viewBox grows with the stroke
 // width so that the keyframes below stay in fixed units whatever the spinner's size.
@@ -62,4 +62,12 @@ export const svg = style({
 export const arc = style({
   fill: 'none',
   animation: `${arcResize} ${ARC_DURATION}ms ${EASING} infinite`,
+});
+
+// The arc animates stroke-dasharray, which the compositor cannot run, so a running spinner costs
+// a style recalculation on the main thread in every frame, even where nobody can see it.
+export const paused = style({});
+
+globalStyle(`${paused}, ${paused} *`, {
+  animationPlayState: 'paused',
 });

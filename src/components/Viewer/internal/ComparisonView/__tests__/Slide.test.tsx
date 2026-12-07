@@ -11,6 +11,14 @@ import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Slide } from '../Slide';
 
 beforeAll(() => {
+  // jsdom has no IntersectionObserver; Image watches whether its spinner is on screen.
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   vi.stubGlobal('matchMedia', (query: string): Partial<MediaQueryList> => ({
     matches: false,
     media: query,

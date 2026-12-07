@@ -11,6 +11,12 @@ import { Ellipsis } from '../internal/Ellipsis';
 import { Transparent } from '../internal/Transparent';
 import * as styles from './Card.css';
 
+// A card the list mounts during fast scrolling would otherwise queue its image request in front of
+// the cards that stay on screen. Measured at 1280x800, a card stays mounted about 85 ms at 400 px
+// per frame and 115 ms at 300; 100 ms let the slower of those through. Setting src only after
+// scrolling stops was rejected: no image would load while scrolling slowly.
+const CARD_SRC_DELAY = 150;
+
 const imageSrc = (entity: RegEntity) => {
   switch (entity.variant) {
     case 'changed':
@@ -80,6 +86,7 @@ export const Card = ({ href, entity, menus, onCopy }: Props) => {
           <span className={styles.imageInner}>
             <Image
               lazy={true}
+              srcDelay={CARD_SRC_DELAY}
               src={imageSrc(entity)}
               width="100%"
               height="100%"
