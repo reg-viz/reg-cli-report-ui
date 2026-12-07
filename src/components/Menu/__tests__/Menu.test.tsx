@@ -59,6 +59,30 @@ describe('Menu', () => {
     );
   });
 
+  test('leaves no resize handling behind once unmounted while open', () => {
+    vi.useFakeTimers();
+
+    try {
+      renderMenu();
+      act(() => {
+        vi.runAllTimers();
+      });
+
+      act(() => {
+        window.dispatchEvent(new Event('resize'));
+      });
+      expect(vi.getTimerCount()).toBe(1);
+
+      cleanup();
+      expect(vi.getTimerCount()).toBe(0);
+
+      window.dispatchEvent(new Event('resize'));
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   test('keeps keys from the window while it is open', () => {
     const onWindowKeydown = vi.fn();
     window.addEventListener('keydown', onWindowKeydown);

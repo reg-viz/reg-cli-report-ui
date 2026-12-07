@@ -166,14 +166,6 @@ export const Menu = ({
     }
   }, []);
 
-  const watchResize = useCallback(() => {
-    window.addEventListener('resize', handleResize, false);
-  }, [handleResize]);
-
-  const unwatchResize = useCallback(() => {
-    window.removeEventListener('resize', handleResize, false);
-  }, [handleResize]);
-
   const handleKeydown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (!open) {
@@ -256,21 +248,24 @@ export const Menu = ({
       originalActiveElementRef.current = document.activeElement as any;
       updatePosition();
       updateFocusable();
-      watchResize();
       focusTo(0);
     } else {
       restoreOriginalFocus();
-      unwatchResize();
     }
-  }, [
-    updatePosition,
-    updateFocusable,
-    watchResize,
-    focusTo,
-    open,
-    restoreOriginalFocus,
-    unwatchResize,
-  ]);
+  }, [updatePosition, updateFocusable, focusTo, open, restoreOriginalFocus]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    window.addEventListener('resize', handleResize, false);
+
+    return () => {
+      window.removeEventListener('resize', handleResize, false);
+      handleResize.clear();
+    };
+  }, [open, handleResize]);
 
   return (
     <Portal onRendered={handleRendered}>

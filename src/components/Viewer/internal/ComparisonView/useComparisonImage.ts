@@ -24,6 +24,7 @@ export const useComparisonImage = (before: string, after: string) => {
 
     return () => {
       window.removeEventListener('resize', updateWidth, false);
+      updateWidth.clear();
     };
   }, [isDesktop]);
 
