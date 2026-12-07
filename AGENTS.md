@@ -46,7 +46,7 @@ window.__reg__ (RegData)
 ```
 
 - `src/utils/transformer.ts` turns `RegData` items into `RegEntity` (id, `before`/`after`/`diff` paths from `expectedDir`/`actualDir`/`diffDir`)
-- The URL holds the open item as `?id=<entity id>` (`src/utils/history.ts`, a small wrapper of `window.history` and `popstate`, provided by `src/context/HistoryContext.tsx`), so a link opens the Viewer directly
+- The URL holds the open item as `?id=<entity id>` (`src/utils/history.ts`, a small wrapper of `window.history` and `popstate`, provided by `src/context/HistoryContext.tsx`), so a link opens the Viewer directly. The id is URI-encoded: write and read it with `src/utils/permalink.ts`, never as `?id=${id}`
 - Keyboard shortcuts go through `src/hooks/useKey.ts` (tinykeys) and are listed in `HelpDialog`
 - Open and close animations are CSS transitions on `<name>-enter`, `-enter-active`, `-enter-done`, `-exit`, `-exit-active` and `-exit-done` classes in the `*.css.ts` files. `CSSTransition` and `SwitchTransition` in `src/components/internal/` apply them (`src/hooks/useCSSTransition.ts`, on react-transition-state). The Dialog, the Viewer and the mobile sidebar lock the page scroll with react-remove-scroll
 - In `pnpm dev`, `index.html` holds the mock `window.__reg__`, and `public/` serves the fixture images (`actual/`, `expected/`, `diff/`). `public/worker.js` loads `public/worker-dev.js`, which `dev:worker` rebuilds in watch mode, plus the x-img-diff Wasm copied from `node_modules`

@@ -29,7 +29,7 @@ describe('transformer', () => {
       toEntities(variant, dirs, [{ raw, encoded: `${encoded}?key=value` }]),
     ).toEqual([
       {
-        id: `${variant}-encoded.jpg-key-value`,
+        id: `${variant}-encoded.jpg?key=value`,
         variant,
         name: raw,
         diff: `${dirs.diff}encoded.png`,

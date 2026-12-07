@@ -7,6 +7,7 @@ import {
   useSetHighlightedId,
 } from '../../../../states/entity';
 import { groupKeys } from '../../../../utils/filter';
+import { toPermalink } from '../../../../utils/permalink';
 import type { Block } from '../FilterResults';
 import { optionId, PAGE_SIZE } from '../FilterResults';
 
@@ -145,7 +146,7 @@ export const useFilterBox = (
             return;
           }
           e.preventDefault();
-          history.push({ search: `?id=${allItems[index].id}` });
+          history.push({ search: toPermalink(allItems[index].id) });
           break;
         }
 

@@ -30,6 +30,9 @@ export type RegData = {
   deletedItems: RegItem[];
   ximgdiffConfig?: XIMGDiffConfig;
   links?: RegLink[];
+  /** The format of the diff images, as reg-cli spells the field (sic). */
+  diffImageExtention?: 'webp' | 'png';
+  /** The same, spelled right, read too in case reg-cli corrects the name. */
   diffImageExtension?: 'webp' | 'png';
 };
 

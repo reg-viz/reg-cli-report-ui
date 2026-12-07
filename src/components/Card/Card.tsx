@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { Color } from '../../styles/variables.css';
 import type { RegEntity } from '../../types/reg';
+import { toPermalink } from '../../utils/permalink';
 import { IconButton } from '../IconButton';
 import { Image } from '../Image';
 import { Menu } from '../Menu';
@@ -64,7 +65,7 @@ export const Card = ({ href, entity, menus, onCopy }: Props) => {
       setOpen(false);
       const { origin, pathname } = window.location;
       await window.navigator.clipboard.writeText(
-        `${origin}${pathname}?id=${entity.id}`,
+        `${origin}${pathname}${toPermalink(entity.id)}`,
       );
       onCopy();
     },

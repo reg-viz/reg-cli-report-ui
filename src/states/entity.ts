@@ -63,7 +63,8 @@ export const initializeEntityState = (
     actual: data.actualDir,
   };
 
-  const diffExtension = data.diffImageExtension ?? 'png';
+  const diffExtension =
+    data.diffImageExtention ?? data.diffImageExtension ?? 'png';
 
   const groups: EntityGroups = {
     new: toEntities('new', dirs, data.newItems, diffExtension),
