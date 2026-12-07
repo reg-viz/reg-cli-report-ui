@@ -104,6 +104,33 @@ export const highlightParts = (
   return parts;
 };
 
+// Fuse makes one full pass over every name for each 32 characters of a fuzzy term, so a pasted
+// path costs several passes. Its first part is often an extra directory, and names differ at
+// their end, so the last 32 characters are matched fuzzily; `matches` still needs the whole term,
+// because `parseTerms` reads the input as typed.
+const FUZZY_TERM_MAX = 32;
+
+const shortenFuzzyTerm = (token: string) => {
+  const quoted = token.match(/^"(.*)"$/);
+  if (quoted == null && (token.startsWith('!') || toLiteral(token) !== token)) {
+    return token;
+  }
+  const literal = quoted != null ? quoted[1] : token;
+  if (literal.length <= FUZZY_TERM_MAX) {
+    return token;
+  }
+  const tail = literal.slice(-FUZZY_TERM_MAX);
+  return quoted != null ? `"${tail}"` : tail;
+};
+
+const toFuseQuery = (input: string) =>
+  input
+    .split('|')
+    .map((alternative) =>
+      alternative.split(SPACE_RE).map(shortenFuzzyTerm).join(' '),
+    )
+    .join('|');
+
 /**
  * Builds the search index once and returns a function that splits the entities into items
  * containing every term (`matches`, in the report's order) and the rest of Fuse's hits
@@ -128,12 +155,13 @@ export const createEntityFilter = (groups: EntityGroups) => {
 
   return (input: string): FilterResult => {
     const terms = parseTerms(input);
+    const query = toFuseQuery(input);
     const matches = emptyGroups();
     const fuzzy = emptyGroups();
 
     for (const key of groupKeys) {
       const exact: { item: RegEntity; refIndex: number }[] = [];
-      for (const hit of fuses[key].search(input)) {
+      for (const hit of fuses[key].search(query)) {
         if (containsTerms(hit.item.name, terms)) {
           exact.push(hit);
         } else {

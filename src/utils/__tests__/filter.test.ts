@@ -136,3 +136,44 @@ describe('createEntityFilter', () => {
     expect(names(result.matches.passed)).toEqual(['dark-mode.png']);
   });
 });
+
+describe('createEntityFilter with a term longer than 32 characters', () => {
+  const target = 'components/Avatar43/disabled-6522--desktop.png';
+  const filter = createEntityFilter(
+    passed(
+      'components/Avatar48/disabled-7242--desktop.png',
+      target,
+      'components/Avatar57/disabled-8562--desktop.png',
+      'pages/section-1/sub-2/deep-0/page-10.png',
+    ),
+  );
+
+  test.each([
+    ['with a directory in front', `actual/${target}`],
+    ['as an absolute path', `/home/ci/project/screenshots/${target}`],
+    ['with a typo', 'components/Avatar43/disabled-6522--desktp.png'],
+    [
+      'with another extension',
+      'components/Avatar43/disabled-6522--desktop.webp',
+    ],
+  ])('ranks the pasted item first %s', (_, input) => {
+    const result = filter(input);
+    expect(result.matches.passed).toEqual([]);
+    expect(result.fuzzy.passed[0]?.name).toBe(target);
+  });
+
+  test('needs the whole term for a match', () => {
+    const tailOnly = 'other/Avatar43/disabled-6522--desktop.png';
+    const result = createEntityFilter(passed(tailOnly, target))(target);
+    expect(names(result.matches.passed)).toEqual([target]);
+    expect(names(result.fuzzy.passed)).toEqual([tailOnly]);
+  });
+
+  test('keeps a quoted term with spaces whole for a match', () => {
+    const spaced = 'flat/screen with space and a long name--desktop.png';
+    const result = createEntityFilter(passed(spaced))(
+      '"screen with space and a long name--desktop"',
+    );
+    expect(names(result.matches.passed)).toEqual([spaced]);
+  });
+});
