@@ -17,7 +17,9 @@ const initialLimits = { matches: PAGE_SIZE, fuzzy: PAGE_SIZE };
  * (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/): focus stays in the box, the first
  * result is highlighted, ↓/↑ move the highlight and Enter opens it in the Viewer.
  */
-export const useFilterBox = () => {
+export const useFilterBox = (
+  inputRef: React.RefObject<HTMLInputElement | null>,
+) => {
   const history = useHistory();
   const filter = useEntityFilter();
   const entity = useEntities();
@@ -79,9 +81,26 @@ export const useFilterBox = () => {
     }
   });
 
-  const handleShowMore = useCallback((block: Block) => {
-    setLimits((prev) => ({ ...prev, [block]: prev[block] + PAGE_SIZE }));
-  }, []);
+  const handleShowMore = useCallback(
+    (block: Block, focused: boolean) => {
+      const offset = block === 'matches' ? 0 : matchCount;
+      const total =
+        block === 'matches' ? matchCount : allItems.length - matchCount;
+      const shown = limits[block];
+      setLimits((prev) => ({ ...prev, [block]: prev[block] + PAGE_SIZE }));
+
+      // The last "Show N more" unmounts with this click, which would drop its focus to the body.
+      // A tap on a phone leaves focus where it was, and focusing the box would open the keyboard.
+      if (shown + PAGE_SIZE >= total) {
+        setHighlightedId(allItems[offset + shown]?.id ?? null);
+        if (focused) {
+          // The box sits at the top of the sidebar, far above the rows just shown.
+          inputRef.current?.focus({ preventScroll: true });
+        }
+      }
+    },
+    [allItems, matchCount, limits, inputRef, setHighlightedId],
+  );
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -92,9 +111,15 @@ export const useFilterBox = () => {
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
-      if (e.nativeEvent.isComposing) {
+      // Safari sends the keydown of the Enter that commits an IME composition with
+      // `isComposing` false, but with keyCode 229.
+      if (e.nativeEvent.isComposing || e.keyCode === 229) {
         return;
       }
+
+      // Until the results for the text in the box arrive, the list still shows those of the
+      // previous text, and Enter would open one of them.
+      const stale = e.currentTarget.value.trim() !== input;
 
       switch (e.key) {
         case 'ArrowDown':
@@ -103,6 +128,9 @@ export const useFilterBox = () => {
             return;
           }
           e.preventDefault();
+          if (stale) {
+            return;
+          }
           const step = e.key === 'ArrowDown' ? 1 : -1;
           const next = Math.min(
             Math.max((index < 0 ? -1 : index) + step, 0),
@@ -113,7 +141,7 @@ export const useFilterBox = () => {
         }
 
         case 'Enter': {
-          if (!entity.isFiltered || index < 0) {
+          if (!entity.isFiltered || index < 0 || stale) {
             return;
           }
           e.preventDefault();
@@ -134,7 +162,15 @@ export const useFilterBox = () => {
         }
       }
     },
-    [entity.isFiltered, allItems, index, history, filter, setHighlightedId],
+    [
+      entity.isFiltered,
+      input,
+      allItems,
+      index,
+      history,
+      filter,
+      setHighlightedId,
+    ],
   );
 
   return {
@@ -143,6 +179,7 @@ export const useFilterBox = () => {
     highlightedId: entity.isFiltered && index >= 0 ? highlightedId : null,
     handleChange,
     handleKeyDown,
+    handleHighlight: setHighlightedId,
     handleShowMore,
   };
 };

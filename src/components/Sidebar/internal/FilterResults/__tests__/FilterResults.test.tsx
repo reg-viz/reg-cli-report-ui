@@ -18,6 +18,7 @@ const render = (input: string, names: string[], limit = 50) =>
       fuzzy={emptyGroups()}
       limits={{ matches: limit, fuzzy: 50 }}
       highlightedId={null}
+      onHighlight={() => {}}
       onShowMore={() => {}}
     />,
   );

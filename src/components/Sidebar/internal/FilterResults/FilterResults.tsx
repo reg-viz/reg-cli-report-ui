@@ -75,11 +75,13 @@ const Option = ({
   terms,
   highlighted,
   weak,
+  onHighlight,
 }: {
   entity: RegEntity;
   terms: string[][];
   highlighted: boolean;
   weak: boolean;
+  onHighlight: (id: string) => void;
 }) => {
   const slash = entity.name.lastIndexOf('/');
   const [dir, rest] = splitParts(highlightParts(entity.name, terms), slash + 1);
@@ -93,6 +95,13 @@ const Option = ({
         role="option"
         aria-selected={highlighted}
         href={`#${entity.id}`}
+        // Focus stays in the filter box, which points at the highlighted option.
+        tabIndex={-1}
+        // A click would still focus the link; the clicked row becomes the highlighted one instead.
+        onMouseDown={(e) => {
+          e.preventDefault();
+          onHighlight(entity.id);
+        }}
         title={entity.name}
         className={clsx(styles.option, {
           [styles.highlighted]: highlighted,
@@ -121,6 +130,7 @@ const BlockList = ({
   terms,
   limit,
   highlightedId,
+  onHighlight,
   onShowMore,
 }: {
   id: string;
@@ -129,7 +139,8 @@ const BlockList = ({
   terms: string[][];
   limit: number;
   highlightedId: string | null;
-  onShowMore: (block: Block) => void;
+  onHighlight: (id: string) => void;
+  onShowMore: (block: Block, focused: boolean) => void;
 }) => {
   const label = block === 'matches' ? 'MATCHES' : 'FUZZY MATCHES';
   const total = groupKeys.reduce((sum, key) => sum + groups[key].length, 0);
@@ -187,6 +198,7 @@ const BlockList = ({
                   terms={terms}
                   highlighted={entity.id === highlightedId}
                   weak={block === 'fuzzy'}
+                  onHighlight={onHighlight}
                 />
               ))}
             </ul>
@@ -197,7 +209,9 @@ const BlockList = ({
         <button
           type="button"
           className={styles.more}
-          onClick={() => onShowMore(block)}
+          onClick={(e) =>
+            onShowMore(block, e.currentTarget === document.activeElement)
+          }
         >
           Show {Math.min(PAGE_SIZE, total - limit)} more
         </button>
@@ -214,7 +228,9 @@ export type Props = {
   fuzzy: EntityGroups;
   limits: { [K in Block]: number };
   highlightedId: string | null;
-  onShowMore: (block: Block) => void;
+  onHighlight: (id: string) => void;
+  /** `focused`: the button had focus, which drops to the body if it unmounts. */
+  onShowMore: (block: Block, focused: boolean) => void;
 };
 
 export const FilterResults = ({
@@ -225,6 +241,7 @@ export const FilterResults = ({
   fuzzy,
   limits,
   highlightedId,
+  onHighlight,
   onShowMore,
 }: Props) => {
   const hasMatches = groupKeys.some((key) => matches[key].length > 0);
@@ -248,6 +265,7 @@ export const FilterResults = ({
           terms={terms}
           limit={limits.matches}
           highlightedId={highlightedId}
+          onHighlight={onHighlight}
           onShowMore={onShowMore}
         />
       ) : (
@@ -267,6 +285,7 @@ export const FilterResults = ({
           terms={terms}
           limit={limits.fuzzy}
           highlightedId={highlightedId}
+          onHighlight={onHighlight}
           onShowMore={onShowMore}
         />
       )}

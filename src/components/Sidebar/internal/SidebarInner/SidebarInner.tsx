@@ -26,7 +26,7 @@ import { useFilterBox } from './useFilterBox';
 const resultsId = 'filter-results';
 
 export type Props = {
-  inputRef?: React.RefObject<HTMLInputElement | null>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
   listRef?: React.RefObject<HTMLDivElement | null>;
 };
 
@@ -41,8 +41,9 @@ export const SidebarInner = ({ inputRef, listRef }: Props) => {
     highlightedId,
     handleChange,
     handleKeyDown,
+    handleHighlight,
     handleShowMore,
-  } = useFilterBox();
+  } = useFilterBox(inputRef);
   const groups = useDefaultGroups();
   const listboxes = (
     [
@@ -98,6 +99,7 @@ export const SidebarInner = ({ inputRef, listRef }: Props) => {
               fuzzy={entity.fuzzy}
               limits={limits}
               highlightedId={highlightedId}
+              onHighlight={handleHighlight}
               onShowMore={handleShowMore}
             />
           )}

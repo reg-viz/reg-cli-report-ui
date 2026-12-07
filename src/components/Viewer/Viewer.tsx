@@ -87,7 +87,9 @@ export const Viewer = ({
     }
 
     if (mounted) {
-      focusRef.current = createFocusTrap(root, {});
+      // Focus returns to where it was on close. Scrolling to it would move the sidebar to the
+      // filter box at its top, away from the highlighted result that followed the Viewer.
+      focusRef.current = createFocusTrap(root, { preventScroll: true });
       focusRef.current.activate();
     } else if (focusRef.current != null) {
       focusRef.current.deactivate();

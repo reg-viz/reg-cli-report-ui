@@ -1,5 +1,8 @@
 /**
  * Focusable Elements - Browser Compatibility Table https://allyjs.io/data-tables/focusable.html
+ *
+ * Elements with `tabindex="-1"` are left out, as Tab leaves them out: the filter results are
+ * options of the filter box, which keeps focus, so the sidebar's arrow keys must skip them too.
  */
 const FOCUSABLE_SELECTOR = [
   ...['button', 'keygen', 'select', 'textarea'].map(
@@ -14,7 +17,9 @@ const FOCUSABLE_SELECTOR = [
   'iframe',
   'audio',
   'video',
-].join(',');
+]
+  .map((s) => `${s}:not([tabindex="-1"])`)
+  .join(',');
 
 export const findFocusable = (element: HTMLElement): HTMLElement[] => {
   const { childNodes } = element;
