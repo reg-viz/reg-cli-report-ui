@@ -62,6 +62,21 @@ describe('WorkerClient filter', () => {
     expect(results).toEqual([]);
   });
 
+  test('does not send a query cancelled before the debounce fires', () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    const { client } = start();
+
+    client.requestFilter({ input: 'l' });
+    client.cancelFilter();
+    vi.advanceTimersByTime(200);
+
+    expect(
+      FakeWorker.instances[0].posted.filter(
+        (m) => (m as { type: string }).type === WorkerEventType.REQUEST_FILTER,
+      ),
+    ).toEqual([]);
+  });
+
   test('filters on the main thread when the worker cannot be constructed', () => {
     vi.stubGlobal(
       'Worker',

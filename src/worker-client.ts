@@ -165,6 +165,11 @@ export class WorkerClient {
     200,
   );
 
+  /** Drops the query still waiting for the debounce, so a box cleared meanwhile is not searched. */
+  public cancelFilter() {
+    this.requestFilter.clear();
+  }
+
   private _filterLocally(input: string) {
     if (this._filterGroups == null) {
       return;

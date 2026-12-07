@@ -115,6 +115,7 @@ export const useEntityFilter = () => {
       setInput(input);
 
       if (input === '') {
+        worker.cancelFilter();
         setResult(null);
         return;
       }
