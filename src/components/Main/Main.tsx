@@ -75,6 +75,12 @@ const Content = ({
     notify('Copied URL to clipboard');
   }, [notify]);
 
+  const handleCopyError = useCallback(() => {
+    notify(
+      'Could not copy the URL. Open the item and copy it from the address bar.',
+    );
+  }, [notify]);
+
   if (entities.length < 1) {
     return null;
   }
@@ -103,6 +109,7 @@ const Content = ({
             entity={entity}
             menus={[]}
             onCopy={handleCopy}
+            onCopyError={handleCopyError}
           />
         )}
       </VGrid>

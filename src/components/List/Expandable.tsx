@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useId, useState } from 'react';
 import { Color, Duration } from '../../styles/variables.css';
 import { ArrowUpIcon } from '../icons/ArrowUpIcon';
 import { BaseButton } from '../internal/BaseButton';
@@ -30,6 +30,7 @@ export const Expandable = ({
   onChange,
 }: Props) => {
   const [open, setOpen] = useState(defaultOpen ?? false);
+  const listId = useId();
 
   const handleClick = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -64,6 +65,8 @@ export const Expandable = ({
             '--expandable-depth': depth,
           } as React.CSSProperties
         }
+        aria-expanded={open}
+        aria-controls={listId}
         onClick={handleClick}
       >
         <span
@@ -84,6 +87,7 @@ export const Expandable = ({
       </BaseButton>
 
       <Collapse
+        id={listId}
         open={open}
         duration={{ enter: Duration.SLIDE_IN, exit: Duration.SLIDE_OUT }}
       >

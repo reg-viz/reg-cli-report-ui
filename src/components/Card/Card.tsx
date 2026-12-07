@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useId, useRef, useState } from 'react';
 import { Color } from '../../styles/variables.css';
 import type { RegEntity } from '../../types/reg';
 import { toPermalink } from '../../utils/permalink';
@@ -35,10 +35,14 @@ export type Props = {
   entity: RegEntity;
   menus: { label: string; href: string }[];
   onCopy: () => void;
+  /** The clipboard refused the link, or is missing outside a secure context. */
+  onCopyError: () => void;
 };
 
-export const Card = ({ href, entity, menus, onCopy }: Props) => {
+export const Card = ({ href, entity, menus, onCopy, onCopyError }: Props) => {
   const anchor = useRef<HTMLButtonElement>(null);
+  // Not derived from `entity.id`: an id may contain spaces, which split an `aria-controls` list.
+  const menuId = useId();
   const [open, setOpen] = useState(false);
 
   const handleMenuOpen = useCallback(
@@ -64,12 +68,17 @@ export const Card = ({ href, entity, menus, onCopy }: Props) => {
       e.stopPropagation();
       setOpen(false);
       const { origin, pathname } = window.location;
-      await window.navigator.clipboard.writeText(
-        `${origin}${pathname}${toPermalink(entity.id)}`,
-      );
+      try {
+        await window.navigator.clipboard.writeText(
+          `${origin}${pathname}${toPermalink(entity.id)}`,
+        );
+      } catch {
+        onCopyError();
+        return;
+      }
       onCopy();
     },
-    [entity.id, onCopy],
+    [entity.id, onCopy, onCopyError],
   );
 
   return (
@@ -105,15 +114,17 @@ export const Card = ({ href, entity, menus, onCopy }: Props) => {
       <div className={styles.menu}>
         <IconButton
           ref={anchor}
-          aria-owns={`${entity.id}-menu`}
           aria-label="Open menu"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-controls={menuId}
           onClick={handleMenuOpen}
         >
           <MoreIcon fill={Color.TEXT_BASE} />
         </IconButton>
 
         <Menu
-          id={`${entity.id}-menu`}
+          id={menuId}
           placement="bottom-left"
           anchor={anchor}
           open={open}

@@ -291,6 +291,7 @@ export const Menu = ({
                 className,
               )}
               id={id}
+              role="menu"
               onKeyDown={handleKeydown}
             >
               <div
@@ -305,7 +306,9 @@ export const Menu = ({
                     styles.opacity,
                   )}
                 >
-                  <ul className={styles.list}>{children}</ul>
+                  <ul className={styles.list} role="none">
+                    {children}
+                  </ul>
                 </div>
               </div>
             </div>

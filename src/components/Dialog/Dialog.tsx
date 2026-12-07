@@ -127,10 +127,13 @@ export const Dialog = ({
                     tabIndex={open ? 0 : -1}
                     role="dialog"
                     aria-modal="true"
+                    aria-labelledby={`${id}-title`}
                     aria-hidden={open ? 'false' : 'true'}
                   >
                     <div role="document">
-                      <h2 className={styles.heading}>{title}</h2>
+                      <h2 id={`${id}-title`} className={styles.heading}>
+                        {title}
+                      </h2>
                       {children}
                     </div>
                     <div className={styles.close}>

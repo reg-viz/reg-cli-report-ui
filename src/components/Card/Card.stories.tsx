@@ -22,6 +22,7 @@ export default {
     entity: defaultEntity,
     menus: [],
     onCopy: action('onCopy'),
+    onCopyError: action('onCopyError'),
   },
 } satisfies Meta<Component>;
 
