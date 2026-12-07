@@ -12,6 +12,8 @@ const TURN_PER_HALF = 135;
 const ROOT_DURATION = (360 * ARC_DURATION) / 306;
 const EASING = 'cubic-bezier(.4, 0, .2, 1)';
 
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
+
 const circumference = 2 * Math.PI * RADIUS;
 const length = (degree: number) => (degree / 360) * circumference;
 
@@ -43,6 +45,7 @@ export const root = style({
   verticalAlign: 'middle',
   fontSize: 0,
   animation: `${rootRotate} ${ROOT_DURATION}ms linear infinite`,
+  '@media': { [REDUCED_MOTION]: { animation: 'none' } },
 });
 
 export const layer = style({
@@ -50,6 +53,7 @@ export const layer = style({
   width: '100%',
   height: '100%',
   animation: `${layerRotate} ${ARC_DURATION * 4}ms ${EASING} infinite`,
+  '@media': { [REDUCED_MOTION]: { animation: 'none' } },
 });
 
 export const svg = style({
@@ -62,6 +66,8 @@ export const svg = style({
 export const arc = style({
   fill: 'none',
   animation: `${arcResize} ${ARC_DURATION}ms ${EASING} infinite`,
+  // Held at its longest: the first frame is a 10° dot that hardly reads as a spinner.
+  '@media': { [REDUCED_MOTION]: { animation: 'none', ...arcAt(ARC_MAX) } },
 });
 
 // The arc animates stroke-dasharray, which the compositor cannot run, so a running spinner costs

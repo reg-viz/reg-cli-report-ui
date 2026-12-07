@@ -31,3 +31,17 @@ body,
 #app {
   min-height: 100vh;
 }
+
+/* One rule instead of a media query in each `*.css.ts`; class selectors outrank `*`, hence the
+   `!important`. 0s, not the common 0.01ms: every element defaults to `transition-property: all`,
+   so any duration would add transitions where there are none, and nothing waits for
+   `transitionend` (the CSSTransition classes run on timers). Animations are left to their
+   components: the spinner, the only one, needs a still frame of its own. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
