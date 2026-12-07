@@ -1,11 +1,11 @@
 import { style, styleVariants } from '@vanilla-extract/css';
-import { tokens } from '../../../../styles/variables.css';
+import { SidebarToggle, tokens } from '../../../../styles/variables.css';
 
 export const wrapper = style({
   position: 'relative',
   display: 'block',
-  width: 44,
-  height: 44,
+  width: SidebarToggle.SIZE,
+  height: SidebarToggle.SIZE,
   borderWidth: 0,
   borderRadius: 4,
   background: 'transparent',

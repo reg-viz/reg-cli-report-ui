@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css';
-import { Space } from '../../../../styles/variables.css';
+import { SidebarToggle, Space } from '../../../../styles/variables.css';
 
 export const inner = style({
   position: 'absolute',
@@ -20,6 +20,6 @@ export const inner = style({
 
 export const toggleWrapper = style({
   position: 'absolute',
-  top: Space * 2,
+  top: SidebarToggle.TOP,
   left: `calc(100% + ${Space * 2}px)`,
 });

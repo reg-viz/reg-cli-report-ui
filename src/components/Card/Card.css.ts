@@ -1,8 +1,14 @@
 import { style } from '@vanilla-extract/css';
-import { BreakPoint, Space, tokens } from '../../styles/variables.css';
+import {
+  BreakPoint,
+  ScrollMargin,
+  Space,
+  tokens,
+} from '../../styles/variables.css';
 
 export const wrapper = style({
   position: 'relative',
+  scrollMarginTop: ScrollMargin,
 });
 
 export const inner = style({
