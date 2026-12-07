@@ -14,6 +14,14 @@ vi.mock('focus-trap', () => ({
 }));
 
 beforeAll(() => {
+  // jsdom has no IntersectionObserver; Image watches whether its spinner is on screen.
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
   vi.stubGlobal('matchMedia', (query: string): Partial<MediaQueryList> => ({
     matches: false,
     media: query,

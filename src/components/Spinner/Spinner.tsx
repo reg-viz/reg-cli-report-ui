@@ -1,3 +1,4 @@
+import { clsx } from 'clsx';
 import React from 'react';
 import { Color } from '../../styles/variables.css';
 import * as styles from './Spinner.css';
@@ -5,12 +6,14 @@ import * as styles from './Spinner.css';
 export type Props = {
   size?: number;
   color?: Color;
+  paused?: boolean;
   'aria-label': string;
 };
 
 export const Spinner = ({
   size = 32,
   color = Color.BRAND_PRIMARY,
+  paused = false,
   ...rest
 }: Props) => {
   const border = Math.max(1, Math.round(size * 0.107142));
@@ -20,7 +23,7 @@ export const Spinner = ({
   return (
     <span
       {...rest}
-      className={styles.root}
+      className={clsx(styles.root, { [styles.paused]: paused })}
       style={{ width: size, height: size }}
     >
       <span className={styles.layer}>
