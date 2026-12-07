@@ -50,8 +50,10 @@ const createGridStyleObject = (opt: GridStyleProperty) => {
     left: 0,
     right: 0,
     gap: opt.gap,
+    // A container narrower than one column (next to a wide sidebar) gets one narrower column
+    // instead of a column that sticks out of it.
     gridTemplateColumns: opt.minContentLength
-      ? `repeat(auto-fill, minmax(${opt.minContentLength}px, 1fr))`
+      ? `repeat(auto-fill, minmax(min(${opt.minContentLength}px, 100%), 1fr))`
       : 'repeat(1, 1fr)',
   } as const;
 };

@@ -49,8 +49,8 @@ export const App = () => {
     setHelpDialogOpen(false);
   }, []);
 
-  // A closed sidebar hides its contents with `display: none`, where focus() does nothing, so it
-  // opens and renders before they take focus.
+  // A closed sidebar makes its contents inert (and `display: none` after its close transition),
+  // where focus() does nothing, so it opens and renders before they take focus.
   const showSidebar = () => {
     if (!sidebarOpen) {
       flushSync(openSidebar);

@@ -7,15 +7,21 @@ export type Props = {
   icon: React.ReactNode;
   items: RegStructualItem[];
   size: number;
+  onItemSelect?: () => void;
+};
+
+type ListProps = {
+  label: string;
+  depth: number;
+  onItemSelect?: () => void;
 };
 
 const SummaryListItem = ({
   label,
   depth,
   item,
-}: {
-  label: string;
-  depth: number;
+  onItemSelect,
+}: ListProps & {
   item: RegStructualItem;
 }) => {
   const [open, setOpen] = useState(false);
@@ -30,7 +36,12 @@ const SummaryListItem = ({
         onChange={setOpen}
       >
         {/* eslint-disable-next-line @typescript-eslint/no-use-before-define */}
-        <SummaryList label={label} depth={depth + 1} items={item.children} />
+        <SummaryList
+          label={label}
+          depth={depth + 1}
+          items={item.children}
+          onItemSelect={onItemSelect}
+        />
       </List.Expandable>
     );
   }
@@ -41,6 +52,7 @@ const SummaryListItem = ({
       depth={depth + 1}
       href={`#${item.id}`}
       title={item.path}
+      onClick={onItemSelect}
     >
       {item.name}
     </List.Item>
@@ -50,9 +62,7 @@ const SummaryListItem = ({
 const SummaryList = ({
   items,
   ...rest
-}: {
-  label: string;
-  depth: number;
+}: ListProps & {
   items: RegStructualItem[];
 }) => (
   <>
@@ -62,7 +72,7 @@ const SummaryList = ({
   </>
 );
 
-export const Summary = ({ label, icon, items, size }: Props) => {
+export const Summary = ({ label, icon, items, size, onItemSelect }: Props) => {
   const [open, setOpen] = useState(false);
 
   if (items.length < 1) {
@@ -78,7 +88,12 @@ export const Summary = ({ label, icon, items, size }: Props) => {
       icon={icon}
       onChange={setOpen}
     >
-      <SummaryList label={label} depth={1} items={items} />
+      <SummaryList
+        label={label}
+        depth={1}
+        items={items}
+        onItemSelect={onItemSelect}
+      />
     </List.Expandable>
   );
 };

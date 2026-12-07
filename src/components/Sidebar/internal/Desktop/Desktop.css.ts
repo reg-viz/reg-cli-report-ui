@@ -51,6 +51,13 @@ export const handle = style({
   borderRadius: 4,
   transform: 'translate(1px) scale(0.8)',
   transition: `transform ${tokens.duration.slideIn} ${tokens.easing.back}`,
+  ':focus': {
+    outline: 'none',
+  },
+  ':focus-visible': {
+    boxShadow: tokens.state.focus,
+    transform: 'translate(0) scale(1)',
+  },
 });
 
 export const handleRight = style({
