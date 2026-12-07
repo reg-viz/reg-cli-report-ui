@@ -168,6 +168,7 @@ export class WorkerClient {
   /** Drops the query still waiting for the debounce, so a box cleared meanwhile is not searched. */
   public cancelFilter() {
     this.requestFilter.clear();
+    this._lastFilterInput = null;
   }
 
   private _filterLocally(input: string) {

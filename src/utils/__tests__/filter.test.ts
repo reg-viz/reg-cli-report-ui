@@ -162,6 +162,16 @@ describe('createEntityFilter with a term longer than 32 characters', () => {
     expect(result.fuzzy.passed[0]?.name).toBe(target);
   });
 
+  test.each(['!', '=', '^', "'"])(
+    'keeps the last 32 characters fuzzy when they start with %s',
+    (operator) => {
+      const name = `components/Avatar43/d${operator}isabled-6522--desktop-hover.png`;
+      expect(name.slice(-32)[0]).toBe(operator);
+      const result = createEntityFilter(passed(target, name))(`actual/${name}`);
+      expect(result.fuzzy.passed[0]?.name).toBe(name);
+    },
+  );
+
   test('needs the whole term for a match', () => {
     const tailOnly = 'other/Avatar43/disabled-6522--desktop.png';
     const result = createEntityFilter(passed(tailOnly, target))(target);

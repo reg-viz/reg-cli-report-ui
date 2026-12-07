@@ -77,6 +77,18 @@ describe('WorkerClient filter', () => {
     ).toEqual([]);
   });
 
+  test('does not answer a cancelled query when the worker fails later', () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    const { client, results } = start();
+
+    client.requestFilter({ input: 'light' });
+    vi.advanceTimersByTime(200);
+    client.cancelFilter();
+    FakeWorker.instances[0].dispatchEvent(new Event('error'));
+
+    expect(results).toEqual([]);
+  });
+
   test('filters on the main thread when the worker cannot be constructed', () => {
     vi.stubGlobal(
       'Worker',

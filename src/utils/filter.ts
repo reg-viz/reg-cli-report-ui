@@ -119,8 +119,8 @@ const shortenFuzzyTerm = (token: string) => {
   if (literal.length <= FUZZY_TERM_MAX) {
     return token;
   }
-  const tail = literal.slice(-FUZZY_TERM_MAX);
-  return quoted != null ? `"${tail}"` : tail;
+  // Unquoted, a tail starting with `!`, `=`, `^` or `'` would turn into one of those operators.
+  return `"${literal.slice(-FUZZY_TERM_MAX)}"`;
 };
 
 const toFuseQuery = (input: string) =>
