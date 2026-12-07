@@ -12,8 +12,11 @@ import * as styles from './Header.css';
 export type Props = {
   variant: RegVariant;
   title: string;
-  current: number;
+  /** Position in the shown items, or `null` for an item outside them. */
+  current: number | null;
   max: number;
+  /** Hidden where x-img-diff cannot run, disabled on an item without an image pair. */
+  markersSwitch: 'hidden' | 'disabled' | 'enabled';
   markersEnabled: boolean;
   onRequestClose: () => void;
   onMarkersToggle: () => void;
@@ -24,6 +27,7 @@ export const Header = ({
   title,
   current,
   max,
+  markersSwitch,
   markersEnabled,
   onRequestClose,
   onMarkersToggle,
@@ -56,7 +60,7 @@ export const Header = ({
       </div>
 
       <div className={styles.center}>
-        {current} / {max}
+        {current ?? '–'} / {max}
       </div>
 
       <div className={styles.right}>
@@ -64,14 +68,17 @@ export const Header = ({
           <CloseIcon fill={Color.TEXT_SUB} />
         </IconButton>
 
-        <div className={styles.markersToggele}>
-          <Switch
-            id="toggle-markers"
-            prepend={isSmallViewport ? null : 'Markers'}
-            checked={markersEnabled}
-            onChange={handleToggle}
-          />
-        </div>
+        {markersSwitch !== 'hidden' && (
+          <div className={styles.markersToggele}>
+            <Switch
+              id="toggle-markers"
+              prepend={isSmallViewport ? null : 'Markers'}
+              checked={markersEnabled}
+              disabled={markersSwitch === 'disabled'}
+              onChange={handleToggle}
+            />
+          </div>
+        )}
       </div>
     </header>
   );

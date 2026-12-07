@@ -64,6 +64,7 @@ describe('Viewer', () => {
         current={1}
         entity={entity}
         matching={null}
+        markersAvailable
         markersEnabled
         {...handlers}
       />,
@@ -82,6 +83,102 @@ describe('Viewer', () => {
     expect(handlers.onPrevious).toHaveBeenCalledTimes(1);
     expect(handlers.onMarkersToggle).toHaveBeenCalledTimes(1);
     expect(handlers.onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
+  test('shows no position for an item outside the shown items', () => {
+    const app = document.createElement('div');
+    app.id = MainAppId;
+    document.body.appendChild(app);
+
+    render(
+      <Viewer
+        total={5}
+        current={null}
+        entity={entity}
+        matching={null}
+        markersAvailable
+        markersEnabled
+        onNext={vi.fn()}
+        onPrevious={vi.fn()}
+        onRequestClose={vi.fn()}
+        onMarkersToggle={vi.fn()}
+      />,
+      { container: app },
+    );
+
+    expect(screen.getByRole('banner').textContent).toContain('– / 5');
+  });
+
+  test.each([
+    { markersAvailable: false, variant: 'changed', switch: 'hidden' },
+    { markersAvailable: true, variant: 'passed', switch: 'disabled' },
+    { markersAvailable: true, variant: 'new', switch: 'disabled' },
+    { markersAvailable: true, variant: 'deleted', switch: 'disabled' },
+    { markersAvailable: true, variant: 'changed', switch: 'enabled' },
+  ] as const)(
+    'Markers switch is $switch for a $variant item when x-img-diff available is $markersAvailable',
+    ({ markersAvailable, variant, switch: expected }) => {
+      const app = document.createElement('div');
+      app.id = MainAppId;
+      document.body.appendChild(app);
+
+      const onMarkersToggle = vi.fn();
+      render(
+        <Viewer
+          total={2}
+          current={1}
+          entity={{ ...entity, variant }}
+          matching={null}
+          markersAvailable={markersAvailable}
+          markersEnabled
+          onNext={vi.fn()}
+          onPrevious={vi.fn()}
+          onRequestClose={vi.fn()}
+          onMarkersToggle={onMarkersToggle}
+        />,
+        { container: app },
+      );
+
+      const markers = document.getElementById(
+        'toggle-markers',
+      ) as HTMLInputElement | null;
+      fireEvent.keyDown(screen.getByRole('dialog'), { key: 'm' });
+
+      if (expected === 'hidden') {
+        expect(markers).toBeNull();
+      } else {
+        expect(markers?.disabled).toBe(expected === 'disabled');
+      }
+      expect(onMarkersToggle).toHaveBeenCalledTimes(
+        expected === 'enabled' ? 1 : 0,
+      );
+    },
+  );
+
+  test('moves focus to the dialog when paging disables the focused Markers switch', () => {
+    const app = document.createElement('div');
+    app.id = MainAppId;
+    document.body.appendChild(app);
+
+    const props = {
+      total: 2,
+      current: 1,
+      matching: null,
+      markersAvailable: true,
+      markersEnabled: true,
+      onNext: vi.fn(),
+      onPrevious: vi.fn(),
+      onRequestClose: vi.fn(),
+      onMarkersToggle: vi.fn(),
+    };
+    const { rerender } = render(<Viewer {...props} entity={entity} />, {
+      container: app,
+    });
+
+    document.getElementById('toggle-markers')?.focus();
+    rerender(<Viewer {...props} entity={{ ...entity, variant: 'new' }} />);
+
+    expect(document.activeElement).toBe(screen.getByRole('dialog'));
   });
 
   // tinykeys 4 drops `repeat` events by default, which would stop a held key from paging.
@@ -103,6 +200,7 @@ describe('Viewer', () => {
         current={3}
         entity={entity}
         matching={null}
+        markersAvailable
         markersEnabled
         {...handlers}
       />,

@@ -6,6 +6,7 @@ import { useKey } from '../../hooks/useKey';
 import { usePrevious } from '../../hooks/usePrevious';
 import { Color, Duration } from '../../styles/variables.css';
 import type { Matching, RegEntity } from '../../types/reg';
+import type { Props as HeaderProps } from '../Header';
 import { Header } from '../Header';
 import { IconButton } from '../IconButton';
 import { ArrowLeftIcon } from '../icons/ArrowLeftIcon';
@@ -19,9 +20,12 @@ import { ComparisonView } from './internal/ComparisonView';
 
 export type Props = {
   total: number;
-  current: number;
+  /** Position of `entity` in the shown items, or `null` when they do not include it. */
+  current: number | null;
   entity: RegEntity | null;
   matching: Matching | null;
+  /** Whether x-img-diff can draw markers in this report. */
+  markersAvailable: boolean;
   markersEnabled: boolean;
   onNext: () => void;
   onPrevious: () => void;
@@ -34,6 +38,7 @@ export const Viewer = ({
   current,
   entity,
   matching,
+  markersAvailable,
   markersEnabled,
   onPrevious,
   onNext,
@@ -102,11 +107,35 @@ export const Viewer = ({
     }
   });
 
+  const displayEntity = entity ?? previousEntity;
+
+  // Only a changed item has an image pair to draw markers on. The switch stays in place on the
+  // other items, so the header controls do not shift while paging.
+  let markersSwitch: HeaderProps['markersSwitch'] = 'hidden';
+  if (markersAvailable) {
+    markersSwitch =
+      displayEntity?.variant === 'changed' ? 'enabled' : 'disabled';
+  }
+
   useKey(rootRef, ['m'], () => {
-    if (mounted) {
+    if (mounted && markersSwitch === 'enabled') {
       onMarkersToggle();
     }
   });
+
+  // Paging to an item without an image pair disables the Markers switch. Chrome then moves focus
+  // from it to the body, out of reach of the keys above, and focus-trap does not notice.
+  useEffect(() => {
+    const { current: root } = rootRef;
+    if (
+      mounted &&
+      root != null &&
+      root.contains(document.activeElement) &&
+      document.activeElement?.matches(':disabled')
+    ) {
+      root.focus({ preventScroll: true });
+    }
+  }, [mounted, markersSwitch]);
 
   useKey(rootRef, ['ArrowRight', 'l'], () => {
     if (mounted) {
@@ -119,8 +148,6 @@ export const Viewer = ({
       onPrevious();
     }
   });
-
-  const displayEntity = entity ?? previousEntity;
 
   return (
     <Portal>
@@ -153,49 +180,52 @@ export const Viewer = ({
               aria-hidden={entity != null ? 'false' : 'true'}
             >
               <div className={styles.wrapper}>
-                <div className={styles.headerWrapper}>
-                  {displayEntity != null && (
-                    <Header
-                      variant={displayEntity.variant}
-                      title={displayEntity.name}
-                      current={current}
-                      max={total}
-                      markersEnabled={markersEnabled}
-                      onRequestClose={onRequestClose}
-                      onMarkersToggle={onMarkersToggle}
-                    />
-                  )}
-                </div>
-
-                <div className={styles.body}>
-                  {displayEntity != null && (
-                    <ComparisonView
-                      entity={displayEntity}
-                      matching={matching}
-                    />
-                  )}
-
-                  <div className={styles.previous}>
-                    <IconButton
-                      aria-label="Previous Item"
-                      onClick={handlePreviousClick}
-                    >
-                      <ArrowLeftIcon fill={Color.TEXT_BASE} />
-                    </IconButton>
+                <div className={styles.inner}>
+                  <div className={styles.headerWrapper}>
+                    {displayEntity != null && (
+                      <Header
+                        variant={displayEntity.variant}
+                        title={displayEntity.name}
+                        current={current}
+                        max={total}
+                        markersSwitch={markersSwitch}
+                        markersEnabled={markersEnabled}
+                        onRequestClose={onRequestClose}
+                        onMarkersToggle={onMarkersToggle}
+                      />
+                    )}
                   </div>
 
-                  <div className={styles.next}>
-                    <IconButton
-                      aria-label="Next Item"
-                      onClick={handleNextClick}
-                    >
-                      <ArrowRightIcon fill={Color.TEXT_BASE} />
-                    </IconButton>
-                  </div>
-                </div>
+                  <div className={styles.body}>
+                    {displayEntity != null && (
+                      <ComparisonView
+                        entity={displayEntity}
+                        matching={matching}
+                      />
+                    )}
 
-                <div className={styles.background}>
-                  <Transparent />
+                    <div className={styles.previous}>
+                      <IconButton
+                        aria-label="Previous Item"
+                        onClick={handlePreviousClick}
+                      >
+                        <ArrowLeftIcon fill={Color.TEXT_BASE} />
+                      </IconButton>
+                    </div>
+
+                    <div className={styles.next}>
+                      <IconButton
+                        aria-label="Next Item"
+                        onClick={handleNextClick}
+                      >
+                        <ArrowRightIcon fill={Color.TEXT_BASE} />
+                      </IconButton>
+                    </div>
+                  </div>
+
+                  <div className={styles.background}>
+                    <Transparent />
+                  </div>
                 </div>
               </div>
             </div>

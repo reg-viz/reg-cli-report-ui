@@ -21,6 +21,11 @@ export const checkboxInput = style({
   padding: 0,
   opacity: 0,
   cursor: 'pointer',
+  selectors: {
+    '&:disabled': {
+      cursor: 'default',
+    },
+  },
 });
 
 export const checkboxVisual = style({
@@ -53,6 +58,9 @@ export const checkboxVisual = style({
     },
     'input:focus-visible + &': {
       boxShadow: tokens.state.focus,
+    },
+    'input:disabled + &': {
+      opacity: 0.4,
     },
   },
 });

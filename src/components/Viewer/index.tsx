@@ -164,9 +164,10 @@ const Renderer = () => {
   return (
     <Component
       total={allItems.length}
-      current={index + 1}
+      current={index < 0 ? null : index + 1}
       entity={current.entity}
       matching={current.matching}
+      markersAvailable={worker.ximgdiffEnabled}
       markersEnabled={markersEnabled}
       onNext={handleNext}
       onPrevious={handlePrevious}
