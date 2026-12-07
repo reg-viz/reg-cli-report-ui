@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import packageJson from 'x-img-diff-js/package.json';
 import { ModuleClass } from './detector-wrapper';
 import type { WorkerEvent, WorkerEventData } from './types/event';
@@ -63,8 +62,6 @@ _self.Module = new ModuleClass({
 });
 
 _self.addEventListener('message', ({ data }: WorkerEvent) => {
-  console.log('Received: ', data);
-
   switch (data.type) {
     case WorkerEventType.REQUEST_CALC:
       if (loaded) {
