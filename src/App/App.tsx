@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Footer } from '../components/Footer';
 import { HelpDialog } from '../components/HelpDialog';
 import { IconButton } from '../components/IconButton';
@@ -10,15 +11,25 @@ import { Viewer } from '../components/Viewer';
 import { HelpIcon } from '../components/icons/HelpIcon';
 import { useKey } from '../hooks/useKey';
 import { useEntities } from '../states/entity';
-import { useSidebarMutators } from '../states/sidebar';
+import { useSidebarMutators, useSidebarState } from '../states/sidebar';
 import { Color } from '../styles/variables.css';
 import { findFirstFocusable } from '../utils/selector';
 import * as styles from './App.css';
 
 export type Props = {};
 
+const scrollToSection = (id: string) => {
+  if (window.location.hash === `#${id}`) {
+    // Assigning the hash the URL already has does not scroll.
+    document.getElementById(id)?.scrollIntoView();
+  } else {
+    window.location.hash = id;
+  }
+};
+
 export const App = () => {
-  const { toggle: toggleSidebar } = useSidebarMutators();
+  const { isOpen: sidebarOpen } = useSidebarState();
+  const { open: openSidebar, toggle: toggleSidebar } = useSidebarMutators();
 
   const { matches, fuzzy } = useEntities();
   const has = (key: keyof typeof matches) =>
@@ -38,8 +49,17 @@ export const App = () => {
     setHelpDialogOpen(false);
   }, []);
 
+  // A closed sidebar hides its contents with `display: none`, where focus() does nothing, so it
+  // opens and renders before they take focus.
+  const showSidebar = () => {
+    if (!sidebarOpen) {
+      flushSync(openSidebar);
+    }
+  };
+
   useKey(null, ['/', 's'], (e) => {
     e.preventDefault();
+    showSidebar();
 
     if (filterRef.current != null) {
       filterRef.current.focus();
@@ -47,6 +67,8 @@ export const App = () => {
   });
 
   useKey(null, ['g s'], () => {
+    showSidebar();
+
     const { current: list } = listRef;
     if (list == null) {
       return;
@@ -62,25 +84,25 @@ export const App = () => {
 
   useKey(null, ['g c'], () => {
     if (has('failed')) {
-      window.location.hash = 'changed';
+      scrollToSection('changed');
     }
   });
 
   useKey(null, ['g n'], () => {
     if (has('new')) {
-      window.location.hash = 'new';
+      scrollToSection('new');
     }
   });
 
   useKey(null, ['g d'], () => {
     if (has('deleted')) {
-      window.location.hash = 'deleted';
+      scrollToSection('deleted');
     }
   });
 
   useKey(null, ['g p'], () => {
     if (has('passed')) {
-      window.location.hash = 'passed';
+      scrollToSection('passed');
     }
   });
 
