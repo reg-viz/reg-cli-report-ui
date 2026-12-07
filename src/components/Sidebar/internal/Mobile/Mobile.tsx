@@ -40,7 +40,14 @@ export const Mobile = (props: Props) => {
       return;
     }
 
-    focusRef.current = createFocusTrap(wrapper, {});
+    // Escape is left to the handler below. The trap's own would also take the Escape that closes
+    // the Viewer or a dialog above the drawer, since the trap resumes while that key is handled,
+    // and leave focus on the body. Resuming focuses the filter box, without scrolling the drawer
+    // away from the highlighted result.
+    focusRef.current = createFocusTrap(wrapper, {
+      escapeDeactivates: false,
+      preventScroll: true,
+    });
 
     return () => {
       if (focusRef.current != null) {

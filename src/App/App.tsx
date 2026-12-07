@@ -31,7 +31,7 @@ export const App = () => {
   const { isOpen: sidebarOpen } = useSidebarState();
   const { open: openSidebar, toggle: toggleSidebar } = useSidebarMutators();
 
-  const { matches, fuzzy } = useEntities();
+  const { isFiltered, matches, fuzzy } = useEntities();
   const has = (key: keyof typeof matches) =>
     matches[key].length > 0 || fuzzy[key].length > 0;
 
@@ -68,6 +68,12 @@ export const App = () => {
 
   useKey(null, ['g s'], () => {
     showSidebar();
+
+    // The filter results do not take focus: the filter box moves through them.
+    if (isFiltered) {
+      filterRef.current?.focus();
+      return;
+    }
 
     const { current: list } = listRef;
     if (list == null) {
