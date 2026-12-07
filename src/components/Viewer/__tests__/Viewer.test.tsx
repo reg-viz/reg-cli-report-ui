@@ -109,6 +109,38 @@ describe('Viewer', () => {
     expect(screen.getByRole('banner').textContent).toContain('– / 5');
   });
 
+  test('names the dialog after the item and its close button', () => {
+    const app = document.createElement('div');
+    app.id = MainAppId;
+    document.body.appendChild(app);
+    const onRequestClose = vi.fn();
+
+    render(
+      <Viewer
+        total={1}
+        current={1}
+        entity={entity}
+        matching={null}
+        markersAvailable
+        markersEnabled
+        onNext={vi.fn()}
+        onPrevious={vi.fn()}
+        onRequestClose={onRequestClose}
+        onMarkersToggle={vi.fn()}
+      />,
+      { container: app },
+    );
+
+    // jsdom has no layout, so it joins the sign's label and the title without the space a
+    // browser puts between the two inline elements.
+    expect(
+      screen.getByRole('dialog', { name: /^Changed item\s*sample\.png$/ }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close viewer' }));
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
   test.each([
     { markersAvailable: false, variant: 'changed', switch: 'hidden' },
     { markersAvailable: true, variant: 'passed', switch: 'disabled' },

@@ -42,20 +42,32 @@ const press = (key: string) => {
 };
 
 describe('Menu', () => {
+  test('exposes a menu of menu items', () => {
+    renderMenu();
+
+    const menu = screen.getByRole('menu');
+    expect(menu.id).toBe('menu');
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['Open', 'Copy Link', 'Last']);
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.queryByRole('listitem')).toBeNull();
+  });
+
   test('moves to the first and last item with Home and End', () => {
     renderMenu();
     expect(document.activeElement).toBe(
-      screen.getByRole('link', { name: 'Open' }),
+      screen.getByRole('menuitem', { name: 'Open' }),
     );
 
     press('End');
     expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: 'Last' }),
+      screen.getByRole('menuitem', { name: 'Last' }),
     );
 
     press('Home');
     expect(document.activeElement).toBe(
-      screen.getByRole('link', { name: 'Open' }),
+      screen.getByRole('menuitem', { name: 'Open' }),
     );
   });
 

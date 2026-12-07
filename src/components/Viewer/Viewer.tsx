@@ -1,6 +1,6 @@
 import type { FocusTrap } from 'focus-trap';
 import { createFocusTrap } from 'focus-trap';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { RemoveScroll } from 'react-remove-scroll';
 import { useKey } from '../../hooks/useKey';
 import { usePrevious } from '../../hooks/usePrevious';
@@ -46,6 +46,7 @@ export const Viewer = ({
   onMarkersToggle,
 }: Props) => {
   const [mounted, setMounted] = useState(false);
+  const titleId = useId();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef<FocusTrap | null>(null);
@@ -177,6 +178,7 @@ export const Viewer = ({
               tabIndex={entity == null ? -1 : 0}
               role="dialog"
               aria-modal="true"
+              aria-labelledby={titleId}
               aria-hidden={entity != null ? 'false' : 'true'}
             >
               <div className={styles.wrapper}>
@@ -188,6 +190,7 @@ export const Viewer = ({
                         title={displayEntity.name}
                         current={current}
                         max={total}
+                        titleId={titleId}
                         markersSwitch={markersSwitch}
                         markersEnabled={markersEnabled}
                         onRequestClose={onRequestClose}

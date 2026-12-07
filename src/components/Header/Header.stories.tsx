@@ -12,6 +12,7 @@ export default {
     title: 'atoms/reg-suit-component.png',
     current: 2,
     max: 302,
+    titleId: 'viewer-title',
     markersSwitch: 'enabled',
     markersEnabled: true,
     onRequestClose: action('onRequestClose') as any,

@@ -16,15 +16,15 @@ export default {
 export const Overview: Story = {
   render: () => (
     <>
-      <IconButton>
+      <IconButton aria-label="Open menu">
         <MoreIcon fill={Color.TEXT_SUB} />
       </IconButton>
 
-      <IconButton>
+      <IconButton aria-label="Close">
         <CloseIcon fill={Color.BRAND_PRIMARY} />
       </IconButton>
 
-      <IconButton variant="dark">
+      <IconButton variant="dark" aria-label="Keyboard shortcuts">
         <HelpIcon fill={Color.TEXT_SUB} />
       </IconButton>
     </>

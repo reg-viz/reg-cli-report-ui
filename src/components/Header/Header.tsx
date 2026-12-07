@@ -15,6 +15,8 @@ export type Props = {
   /** Position in the shown items, or `null` for an item outside them. */
   current: number | null;
   max: number;
+  /** Given to the title, which names the Viewer dialog. */
+  titleId: string;
   /** Hidden where x-img-diff cannot run, disabled on an item without an image pair. */
   markersSwitch: 'hidden' | 'disabled' | 'enabled';
   markersEnabled: boolean;
@@ -27,6 +29,7 @@ export const Header = ({
   title,
   current,
   max,
+  titleId,
   markersSwitch,
   markersEnabled,
   onRequestClose,
@@ -49,7 +52,7 @@ export const Header = ({
   return (
     <header className={styles.wrapper}>
       <div className={styles.left}>
-        <h2 className={styles.title} title={title}>
+        <h2 id={titleId} className={styles.title} title={title}>
           <span className={styles.titleSign}>
             <Sign variant={variant} />
           </span>
@@ -64,7 +67,7 @@ export const Header = ({
       </div>
 
       <div className={styles.right}>
-        <IconButton onClick={handleCloseClick}>
+        <IconButton aria-label="Close viewer" onClick={handleCloseClick}>
           <CloseIcon fill={Color.TEXT_SUB} />
         </IconButton>
 

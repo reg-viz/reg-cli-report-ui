@@ -8,8 +8,8 @@ export type Props = BaseButtonProps;
 
 export const Item = ({ children, ...rest }: Props) => {
   return (
-    <li>
-      <BaseButton {...rest} className={styles.inner}>
+    <li role="none">
+      <BaseButton {...rest} role="menuitem" className={styles.inner}>
         <Ellipsis>{children}</Ellipsis>
       </BaseButton>
     </li>

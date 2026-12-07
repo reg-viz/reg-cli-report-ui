@@ -135,7 +135,11 @@ export const App = () => {
       </main>
 
       <span className={styles.help}>
-        <IconButton variant="dark" onClick={handleHelpClick}>
+        <IconButton
+          variant="dark"
+          aria-label="Keyboard shortcuts"
+          onClick={handleHelpClick}
+        >
           <HelpIcon fill={Color.WHITE} />
         </IconButton>
       </span>

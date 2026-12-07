@@ -9,6 +9,8 @@ export type Props = Modify<
   BaseButtonProps,
   {
     variant?: 'light' | 'dark';
+    /** The icon carries no text, so this is the button's only name. */
+    'aria-label': string;
   }
 >;
 

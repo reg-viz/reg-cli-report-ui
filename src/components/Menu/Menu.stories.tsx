@@ -38,8 +38,9 @@ export const Overview: Story = {
           <button
             ref={btn}
             type="button"
-            aria-owns={open ? 'menu' : undefined}
-            aria-haspopup="true"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-controls="menu"
             onClick={() => {
               setOpen(true);
             }}
