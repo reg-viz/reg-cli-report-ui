@@ -1,7 +1,12 @@
 import React, { useCallback } from 'react';
 import { useEntities } from '../../states/entity';
 import { useNotify } from '../../states/notification';
-import { BreakPoint, Size, Space } from '../../styles/variables.css';
+import {
+  BreakPoint,
+  ScrollMargin,
+  Size,
+  Space,
+} from '../../styles/variables.css';
 import type { RegEntity, RegVariant } from '../../types/reg';
 import type { EntityGroups } from '../../utils/filter';
 import { groupKeys } from '../../utils/filter';
@@ -89,6 +94,7 @@ const Content = ({
         itemKey="id"
         cellHeight={Size.CARD_OUTER_HEIGHT}
         gridOptions={gridOptions}
+        scrollMarginTop={ScrollMargin}
       >
         {({ item: entity }) => (
           <Card

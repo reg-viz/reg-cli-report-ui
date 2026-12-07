@@ -57,6 +57,15 @@ export const Size = {
 } as const;
 export type Size = Enum<typeof Size>;
 
+export const SidebarToggle = {
+  TOP: Space * 2,
+  SIZE: 44,
+} as const;
+
+// The sidebar toggle stays over the top-left corner of the page and would cover whatever a jump
+// (a `#<id>` link, `g c`) puts at the very top, so headings and cards land this far below it.
+export const ScrollMargin = SidebarToggle.TOP + SidebarToggle.SIZE + Space * 2;
+
 export const tokens = createGlobalTheme(':root', {
   color: {
     black: Color.BLACK,

@@ -27,6 +27,8 @@ type Props<T, K extends keyof T> = {
   children: (props: { item: T; index: number }) => React.JSX.Element;
   gridOptions: GridStyleProperty | ({ media: string } & GridStyleProperty)[];
   cellHeight: number;
+  /** Space kept above an item that `scrollTo` lands on, for what is fixed over the top of the page. */
+  scrollMarginTop?: number;
 };
 
 type State = {
@@ -55,6 +57,15 @@ const createGridStyleObject = (opt: GridStyleProperty) => {
 };
 
 const prerenderRowsLength = 1;
+
+/**
+ * The first item at the top of the viewport, and how far the viewport top is into its row
+ * (negative when the viewport top is above the grid).
+ */
+type ScrollAnchor = {
+  index: number;
+  rest: number;
+};
 
 export class VGrid<T, K extends keyof T> extends React.Component<
   Props<T, K>,
@@ -85,7 +96,9 @@ export class VGrid<T, K extends keyof T> extends React.Component<
       gridTemplateColumns: '',
     },
     containerHeight: 0,
-    visibleItemsLength: 20,
+    // No cells before the width is known: `componentDidMount` reads the width, which forces the
+    // style of everything mounted so far, and a filter result mounts up to eight grids at once.
+    visibleItemsLength: 0,
   };
 
   constructor(props: Props<T, K>) {
@@ -133,6 +146,11 @@ export class VGrid<T, K extends keyof T> extends React.Component<
         const { isIntersecting } = entry;
         if (this.state.isIntersecting !== isIntersecting) {
           this.setState({ isIntersecting });
+          // `handleOnScroll` skips a grid while it is out of the viewport, so after a jump
+          // straight into it (`g p`, a `#<id>` link) its cells would stay where it was left.
+          if (isIntersecting) {
+            this.updateCurrentOffsetIndex();
+          }
         }
       },
       {
@@ -149,7 +167,7 @@ export class VGrid<T, K extends keyof T> extends React.Component<
         contentRect: { width },
       } = entry;
       if (this.previousContainerWidth !== width) {
-        this.updateContainerState(width);
+        this.updateContainerState(width, this.findScrollAnchor());
       }
       this.previousContainerWidth = width;
     });
@@ -206,7 +224,9 @@ export class VGrid<T, K extends keyof T> extends React.Component<
   }
 
   // This function should be invoked when the container element is resized.
-  private updateContainerState(containerWidth: number) {
+  // With `anchor`, the page scrolls so that the item at the top of the viewport stays there,
+  // since a change in the number of columns moves every row below the first.
+  private updateContainerState(containerWidth: number, anchor?: ScrollAnchor) {
     const { cellHeight } = this.props;
     const { gridStyle, repeatLength } = this.getGridDefinition(containerWidth);
     const rowHeight = cellHeight + gridStyle.gap;
@@ -218,12 +238,15 @@ export class VGrid<T, K extends keyof T> extends React.Component<
         2 +
         prerenderRowsLength) *
       repeatLength;
-    this.setState({
-      containerHeight,
-      repeatLength,
-      visibleItemsLength,
-      gridStyle,
-    });
+    this.setState(
+      {
+        containerHeight,
+        repeatLength,
+        visibleItemsLength,
+        gridStyle,
+      },
+      anchor && (() => this.restoreScrollAnchor(anchor)),
+    );
 
     requestAnimationFrame(() => this.updateCurrentOffsetIndex());
   }
@@ -245,6 +268,40 @@ export class VGrid<T, K extends keyof T> extends React.Component<
     const gridStyle = createGridStyleObject(matched);
 
     return { gridStyle, repeatLength, gap };
+  }
+
+  private findScrollAnchor(): ScrollAnchor | undefined {
+    const containerElement = this.containerRef.current;
+    if (!containerElement) return;
+    const { scrollTop } = this.scrollingElement;
+    const deltaY = scrollTop - containerElement.offsetTop;
+    if (deltaY >= this.state.containerHeight) return;
+    if (deltaY < 0) {
+      // A jump to the grid's heading (the element before it) or to its first row leaves the
+      // viewport top just above the grid, in no grid; without this the grids above would move it.
+      const { scrollMarginTop = 0 } = this.props;
+      const heading = containerElement.previousElementSibling;
+      const headingTop =
+        heading instanceof HTMLElement
+          ? heading.offsetTop
+          : containerElement.offsetTop;
+      if (scrollTop < headingTop - scrollMarginTop) return;
+      return { index: 0, rest: deltaY };
+    }
+    const row = ~~(deltaY / this.rowHeightUnit);
+    return {
+      index: row * this.state.repeatLength,
+      rest: deltaY - row * this.rowHeightUnit,
+    };
+  }
+
+  // Runs after the commit that applies the new column count, when every grid above has its new
+  // height, so `offsetTop` is already where this grid ends up.
+  private restoreScrollAnchor({ index, rest }: ScrollAnchor) {
+    const top = this.calculateClientOffsetTop(index) + rest;
+    if (Math.abs(top - this.scrollingElement.scrollTop) >= 1) {
+      scroll({ top });
+    }
   }
 
   private findOffsetIndexFromHash(hash: string) {
@@ -273,7 +330,11 @@ export class VGrid<T, K extends keyof T> extends React.Component<
   }
 
   private scrollTo(offsetIndex: number) {
-    const top = this.calculateClientOffsetTop(offsetIndex);
+    const { scrollMarginTop = 0 } = this.props;
+    const top = Math.max(
+      0,
+      this.calculateClientOffsetTop(offsetIndex) - scrollMarginTop,
+    );
     const threshold = this.state.visibleItemsLength * this.rowHeightUnit * 1;
     const rafCb = () => {
       if (Math.abs(top - scrollY) <= threshold) {
@@ -292,9 +353,10 @@ export class VGrid<T, K extends keyof T> extends React.Component<
     const cot = containerElement.offsetTop;
     const sst = this.scrollingElement.scrollTop;
     const deltaY = sst - cot;
+    // Above the grid by more than a row, the first row is the one to show, not the old one.
     const nextOffsetIndex =
-      ~~(deltaY / this.rowHeightUnit) * this.state.repeatLength;
-    if (nextOffsetIndex >= 0 && this.state.offsetIndex !== nextOffsetIndex) {
+      Math.max(0, ~~(deltaY / this.rowHeightUnit)) * this.state.repeatLength;
+    if (this.state.offsetIndex !== nextOffsetIndex) {
       this.setState({ offsetIndex: nextOffsetIndex });
     }
   }
