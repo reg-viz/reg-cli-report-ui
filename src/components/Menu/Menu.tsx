@@ -201,9 +201,34 @@ export const Menu = ({
           cancel();
           previousFocus();
           break;
+        case 'Home':
+          cancel();
+          focusTo(0);
+          break;
+        case 'End':
+          cancel();
+          focusTo(Math.max(0, focusableRef.current.length - 1));
+          break;
+        // Scrolling the page would unmount the card under the menu and close it. Space on a
+        // button activates it, so only Space on a link is held back.
+        case 'PageUp':
+        case 'PageDown':
+          cancel();
+          break;
+        case ' ':
+          if (e.target instanceof HTMLAnchorElement) {
+            cancel();
+          } else {
+            e.stopPropagation();
+          }
+          break;
+        default:
+          // Other keys keep their default action (Enter activates the item) but stop here, so
+          // the window's shortcuts do not move focus out of the open menu.
+          e.stopPropagation();
       }
     },
-    [open, nextFocus, previousFocus, requestClose],
+    [open, nextFocus, previousFocus, focusTo, requestClose],
   );
 
   const handleBackdropFocus = useCallback(

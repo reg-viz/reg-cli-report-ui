@@ -57,6 +57,8 @@ export const HelpDialog = ({ ...rest }: Props) => (
 
           <Title>Navigation</Title>
           <Item description="Go to Sidebar" shortcuts={[['g', 's']]} />
+          <Item description="Next item in Sidebar" shortcuts={['↓', 'j']} />
+          <Item description="Previous item in Sidebar" shortcuts={['↑', 'k']} />
           <Item description="Go to CHANGED ITEMS" shortcuts={[['g', 'c']]} />
           <Item description="Go to NEW ITEMS" shortcuts={[['g', 'n']]} />
           <Item description="Go to DELETED ITEMS" shortcuts={[['g', 'd']]} />
@@ -93,6 +95,7 @@ export const HelpDialog = ({ ...rest }: Props) => (
           <Item description="Close Viewer" shortcuts={['Esc']} />
           <Item description="Next item" shortcuts={['→', 'l']} />
           <Item description="Previous item" shortcuts={['←', 'h']} />
+          <Item description="Toggle Markers" shortcuts={['m']} />
         </tbody>
       </table>
     </div>
