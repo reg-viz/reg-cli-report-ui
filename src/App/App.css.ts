@@ -13,9 +13,11 @@ export const layout = style({
   isolation: 'isolate',
 });
 
+// Takes the width the sidebar leaves, not the width of its own content (`flex-basis: auto`), which
+// next to a wide sidebar would make the page wider than the window.
 export const content = style({
-  flex: '1 0 auto',
-  maxWidth: '100%',
+  flex: '1 1 0',
+  minWidth: 0,
 });
 
 export const help = style({

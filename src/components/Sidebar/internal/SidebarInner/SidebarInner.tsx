@@ -28,9 +28,11 @@ const resultsId = 'filter-results';
 export type Props = {
   inputRef: React.RefObject<HTMLInputElement | null>;
   listRef?: React.RefObject<HTMLDivElement | null>;
+  /** Called when an item in the folder trees is picked. */
+  onItemSelect?: () => void;
 };
 
-export const SidebarInner = ({ inputRef, listRef }: Props) => {
+export const SidebarInner = ({ inputRef, listRef, onItemSelect }: Props) => {
   const { isOpen, links } = useSidebarState();
   const { toggle } = useSidebarMutators();
   const sidebarEntity = useSidebarEntities();
@@ -69,7 +71,9 @@ export const SidebarInner = ({ inputRef, listRef }: Props) => {
 
   return (
     <>
-      <div ref={innerRef} className={styles.inner} id="sidebar">
+      {/* The closed mobile drawer is only moved off-screen, and has no transition class before
+          it first opens, so `inert` rather than its styles keeps Tab and screen readers out. */}
+      <div ref={innerRef} className={styles.inner} id="sidebar" inert={!isOpen}>
         <SearchBox
           inputRef={inputRef}
           placeholder="Filter by file name"
@@ -111,24 +115,28 @@ export const SidebarInner = ({ inputRef, listRef }: Props) => {
                 icon={<SignChangedIcon fill={Color.SIGN_CHANGED} />}
                 items={sidebarEntity.failedItems}
                 size={groups.failed.length}
+                onItemSelect={onItemSelect}
               />
               <Summary
                 label="NEW"
                 icon={<SignNewIcon fill={Color.SIGN_NEW} />}
                 items={sidebarEntity.newItems}
                 size={groups.new.length}
+                onItemSelect={onItemSelect}
               />
               <Summary
                 label="DELETED"
                 icon={<SignDeletedIcon fill={Color.SIGN_DELETED} />}
                 items={sidebarEntity.deletedItems}
                 size={groups.deleted.length}
+                onItemSelect={onItemSelect}
               />
               <Summary
                 label="PASSED"
                 icon={<SignPassedIcon fill={Color.SIGN_PASSED} />}
                 items={sidebarEntity.passedItems}
                 size={groups.passed.length}
+                onItemSelect={onItemSelect}
               />
             </List>
           </div>

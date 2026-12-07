@@ -21,7 +21,11 @@ export const Mobile = (props: Props) => {
 
   // One element per render of this component, so the transition's own re-renders (one per
   // class change) stop here instead of rendering the whole list again.
-  const inner = useMemo(() => <SidebarInner {...props} />, [props]);
+  // A picked item scrolls the list to its card, which the open drawer would cover.
+  const inner = useMemo(
+    () => <SidebarInner {...props} onItemSelect={close} />,
+    [props, close],
+  );
 
   const focusRef = useRef<FocusTrap | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
