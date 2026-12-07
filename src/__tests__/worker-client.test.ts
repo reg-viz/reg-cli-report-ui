@@ -224,11 +224,11 @@ describe('WorkerClient calc', () => {
     await flush();
     reply('a.png', 1);
     await flush();
-    client.requestCalc(item('b.png'));
+    const seqB = client.requestCalc(item('b.png'));
     client.requestCalc(item('c.png'));
     const seq = client.requestCalc(item('a.png'));
     await flush(20);
-    reply('b.png', 3);
+    reply('b.png', seqB);
     await flush();
 
     expect(sent().map((p) => p.raw)).toEqual(['a.png', 'b.png']);
@@ -268,5 +268,29 @@ describe('WorkerClient calc', () => {
     await flush();
 
     expect(sent().map((p) => p.raw)).toEqual(['a.png', 'b.png']);
+  });
+
+  test('keeps waiting when the worker fails before the running request is sent', async () => {
+    const { client, sent, worker } = startCalc();
+
+    client.requestCalc(item('a.png'));
+    client.requestCalc(item('b.png'));
+    worker.dispatchEvent(new Event('error'));
+    await flush();
+
+    expect(sent().map((p) => p.raw)).toEqual(['a.png']);
+  });
+
+  test('does not send a request cancelled while it waited', async () => {
+    const { client, sent, reply } = startCalc();
+
+    client.requestCalc(item('a.png'));
+    client.requestCalc(item('b.png'));
+    client.cancelCalc();
+    await flush();
+    reply('a.png', 1);
+    await flush();
+
+    expect(sent().map((p) => p.raw)).toEqual(['a.png']);
   });
 });

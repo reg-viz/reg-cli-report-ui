@@ -59,7 +59,7 @@ export class WorkerClient {
   private _seq = 0;
   // The worker runs one calculation at a time and cannot drop a message it has received, so only
   // one request is sent at a time and only the newest one waits, without its images.
-  private _calcRunning = false;
+  private _calcState: 'idle' | 'loading' | 'sent' = 'idle';
   private _calcWaiting: CalcRequest | null = null;
   private _emitter = mitt<WorkerEventDataPayloadMap>();
   private _worker: Worker | null = null;
@@ -90,8 +90,11 @@ export class WorkerClient {
       if (this._lastFilterInput != null) {
         this._filterLocally(this._lastFilterInput);
       }
-      // The running calculation may have thrown, and then its result never comes.
-      this._finishCalc();
+      // The sent calculation may have thrown, and then its result never comes. One still loading
+      // its images has not reached the worker, so this error is not about it.
+      if (this._calcState === 'sent') {
+        this._finishCalc();
+      }
     });
 
     this._worker?.addEventListener('message', ({ data }: WorkerEvent) => {
@@ -143,7 +146,7 @@ export class WorkerClient {
 
   private _sendCalc() {
     const request = this._calcWaiting;
-    if (this._calcRunning || request == null || this._worker == null) {
+    if (this._calcState !== 'idle' || request == null || this._worker == null) {
       return;
     }
 
@@ -160,7 +163,7 @@ export class WorkerClient {
     }
 
     const worker = this._worker;
-    this._calcRunning = true;
+    this._calcState = 'loading';
 
     Promise.all([loadImage(request.actualSrc), loadImage(request.expectedSrc)])
       .then(([img1, img2]) => {
@@ -171,13 +174,19 @@ export class WorkerClient {
           },
           [img1.data.buffer, img2.data.buffer],
         );
+        this._calcState = 'sent';
       })
       .catch(() => this._finishCalc());
   }
 
   private _finishCalc() {
-    this._calcRunning = false;
+    this._calcState = 'idle';
     this._sendCalc();
+  }
+
+  /** Drops the request still waiting, when nobody shows its markers any more. */
+  public cancelCalc() {
+    this._calcWaiting = null;
   }
 
   public requestFilterInit(

@@ -44,6 +44,7 @@ const Renderer = () => {
     const { entity } = current;
 
     if (entity == null || markersEnabled === false) {
+      worker.cancelCalc();
       return;
     }
 
