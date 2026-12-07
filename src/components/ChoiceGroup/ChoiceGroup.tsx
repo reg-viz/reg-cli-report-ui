@@ -64,7 +64,7 @@ export const ChoiceGroup = ({ value, options, onChange, ...rest }: Props) => {
     changedByKey.current = false;
   }, [buttonRefList, options, value]);
 
-  useKey(rootRef, ['right', 'l'], (e) => {
+  useKey(rootRef, ['ArrowRight', 'l'], (e) => {
     e.stopPropagation();
 
     const current = getValueIndex(options, value);
@@ -77,7 +77,7 @@ export const ChoiceGroup = ({ value, options, onChange, ...rest }: Props) => {
     onChange(options[next].value, next);
   });
 
-  useKey(rootRef, ['left', 'h'], (e) => {
+  useKey(rootRef, ['ArrowLeft', 'h'], (e) => {
     e.stopPropagation();
 
     const current = getValueIndex(options, value);

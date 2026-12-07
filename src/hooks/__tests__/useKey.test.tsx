@@ -83,6 +83,41 @@ describe('useKey', () => {
     expect(order).toEqual(['s', 'g s']);
   });
 
+  test('ignores keys a focused control uses itself, and only those', () => {
+    const callback = vi.fn();
+    const Shortcut = () => {
+      const ref = useRef<HTMLDivElement>(null);
+      useKey(ref, ['Escape', 'ArrowRight', 'l'], (e) => callback(e.key));
+      return (
+        <div ref={ref}>
+          <input data-testid="text" type="text" />
+          <input data-testid="checkbox" type="checkbox" />
+          <div data-testid="slider" role="slider" tabIndex={0} />
+        </div>
+      );
+    };
+
+    const { getByTestId } = render(<Shortcut />);
+    const pressIn = (testId: string, key: string) =>
+      act(() => {
+        fireEvent.keyDown(getByTestId(testId), { key });
+      });
+
+    pressIn('text', 'l');
+    pressIn('text', 'Escape');
+    expect(callback).not.toHaveBeenCalled();
+
+    pressIn('checkbox', 'ArrowRight');
+    pressIn('checkbox', 'Escape');
+    expect(callback.mock.calls).toEqual([['ArrowRight'], ['Escape']]);
+
+    callback.mockClear();
+    pressIn('slider', 'ArrowRight');
+    pressIn('slider', 'l');
+    pressIn('slider', 'Escape');
+    expect(callback.mock.calls).toEqual([['l'], ['Escape']]);
+  });
+
   test('listens on a target that mounts after the component', () => {
     const callback = vi.fn();
     const Shortcut = ({ mounted }: { mounted: boolean }) => {

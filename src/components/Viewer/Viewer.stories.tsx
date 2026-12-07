@@ -24,6 +24,7 @@ export default {
     current: 2,
     entity: defaultEntity,
     matching: null,
+    markersAvailable: true,
     markersEnabled: true,
     onPrevious: action('onPrevious') as any,
     onNext: action('onNext') as any,

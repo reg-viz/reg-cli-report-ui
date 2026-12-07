@@ -10,7 +10,6 @@ export const wrapper = style({
   left: 0,
   zIndex: tokens.depth.viewer,
   minWidth: 320,
-  minHeight: 400,
   overflowX: 'hidden',
   overflowY: 'auto',
   transitionProperty: 'opacity',
@@ -31,6 +30,14 @@ export const wrapper = style({
       transitionDuration: tokens.duration.largeOut,
     },
   },
+});
+
+// The minimum height sits here rather than on the fixed wrapper: there it would make the wrapper
+// itself taller than a short window, with nothing to scroll, and leave the mode buttons below it.
+export const inner = style({
+  position: 'relative',
+  height: '100%',
+  minHeight: 400,
 });
 
 export const headerWrapper = style({

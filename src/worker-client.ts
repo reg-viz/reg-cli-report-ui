@@ -112,13 +112,18 @@ export class WorkerClient {
     });
   }
 
+  /** Whether x-img-diff can draw markers in this report; `requestCalc` does nothing otherwise. */
+  public get ximgdiffEnabled() {
+    return this._ximgdiffEnabled && this._worker != null;
+  }
+
   public requestCalc(
     payload: Pick<
       WorkerEventDataPayload<WorkerEventType.REQUEST_CALC>,
       'raw' | 'actualSrc' | 'expectedSrc'
     >,
   ) {
-    if (!this._ximgdiffEnabled || this._worker == null) {
+    if (!this.ximgdiffEnabled) {
       return 0;
     }
 

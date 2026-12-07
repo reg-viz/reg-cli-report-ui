@@ -96,6 +96,14 @@ export const HelpDialog = ({ ...rest }: Props) => (
           <Item description="Next item" shortcuts={['→', 'l']} />
           <Item description="Previous item" shortcuts={['←', 'h']} />
           <Item description="Toggle Markers" shortcuts={['m']} />
+          <Item
+            description="Next mode (on a mode button)"
+            shortcuts={['→', 'l']}
+          />
+          <Item
+            description="Previous mode (on a mode button)"
+            shortcuts={['←', 'h']}
+          />
         </tbody>
       </table>
     </div>
