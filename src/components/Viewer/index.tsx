@@ -42,6 +42,17 @@ const Renderer = () => {
 
   useEffect(() => {
     const { entity } = current;
+    const needsCalc =
+      entity != null &&
+      markersEnabled &&
+      current.matching == null &&
+      entity.variant === 'changed';
+
+    // Nobody shows the markers of an earlier request any more: drop it, and ignore its result.
+    if (!needsCalc) {
+      worker.cancelCalc();
+      seqRef.current = 0;
+    }
 
     if (entity == null || markersEnabled === false) {
       return;
@@ -60,7 +71,7 @@ const Renderer = () => {
 
     worker.subscribe(WorkerEventType.RESULT_CALC, listener);
 
-    if (current.matching == null && entity.variant === 'changed') {
+    if (needsCalc) {
       seqRef.current = worker.requestCalc({
         raw: entity.name,
         actualSrc: entity.after,
