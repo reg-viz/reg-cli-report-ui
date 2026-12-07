@@ -10,6 +10,7 @@ import {
 import type { RegEntity, RegVariant } from '../../types/reg';
 import type { EntityGroups } from '../../utils/filter';
 import { groupKeys } from '../../utils/filter';
+import { toPermalink } from '../../utils/permalink';
 import { Card } from '../Card';
 import { Container } from '../Container';
 import { VGrid } from '../VGrid';
@@ -98,7 +99,7 @@ const Content = ({
       >
         {({ item: entity }) => (
           <Card
-            href={`?id=${entity.id}`}
+            href={toPermalink(entity.id)}
             entity={entity}
             menus={[]}
             onCopy={handleCopy}

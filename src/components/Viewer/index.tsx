@@ -1,4 +1,3 @@
-import qs from 'query-string';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory } from '../../hooks/useHistory';
 import {
@@ -11,6 +10,11 @@ import type { WorkerEventDataPayload } from '../../types/event';
 import { WorkerEventType } from '../../types/event';
 import type { Matching, RegEntity } from '../../types/reg';
 import type { Location } from '../../utils/history';
+import {
+  findPermalinkEntity,
+  readPermalinkId,
+  toPermalink,
+} from '../../utils/permalink';
 import { Viewer as Component } from './Viewer';
 
 type Current = {
@@ -84,11 +88,10 @@ const Renderer = () => {
 
   useEffect(() => {
     const sync = (location: Location) => {
-      const query = qs.parse(location.search, { decode: false }); // get raw `id` parameter.
-      const id = query.id;
+      const id = readPermalinkId(location.search);
 
-      if (typeof id === 'string' && id !== '') {
-        const entity = defaultItemsRef.current.find((item) => item.id === id);
+      if (id != null) {
+        const entity = findPermalinkEntity(id, defaultItemsRef.current);
         if (entity != null) {
           setCurrent({ entity, matching: null });
         }
@@ -104,7 +107,7 @@ const Renderer = () => {
 
   const open = useCallback(
     (id: string) => {
-      history.push({ search: `?id=${id}` });
+      history.push({ search: toPermalink(id) });
     },
     [history],
   );

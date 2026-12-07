@@ -21,7 +21,7 @@ export const toEntities = (
     dirs[key].replace(/\/$/, '') + '/' + to.replace(/^\//, '');
 
   return items.map((item) => {
-    const id = `${variant}-${item.encoded}`.replace(/[=?]/g, '-');
+    const id = `${variant}-${item.encoded}`;
 
     return {
       id,

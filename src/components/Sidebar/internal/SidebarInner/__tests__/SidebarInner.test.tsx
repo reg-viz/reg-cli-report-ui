@@ -95,7 +95,7 @@ describe('SidebarInner filter box', () => {
 
     fireEvent.keyDown(box, { key: 'Enter' });
 
-    expect(push).toHaveBeenCalledWith({ search: '?id=passed-a/apple.png' });
+    expect(push).toHaveBeenCalledWith({ search: '?id=passed-a%2Fapple.png' });
   });
 
   test('Enter and the arrow keys do nothing until the results for the text arrive', () => {
@@ -119,7 +119,7 @@ describe('SidebarInner filter box', () => {
     });
     fireEvent.keyDown(box, { key: 'Enter' });
 
-    expect(push).toHaveBeenCalledWith({ search: '?id=passed-b/banana.png' });
+    expect(push).toHaveBeenCalledWith({ search: '?id=passed-b%2Fbanana.png' });
   });
 
   test('ignores the Enter that commits an IME composition in Safari', () => {
@@ -189,7 +189,7 @@ describe('SidebarInner filter box', () => {
     expect(highlighted()).toBe('a/avocado.png');
 
     fireEvent.keyDown(box, { key: 'Enter' });
-    expect(push).toHaveBeenCalledWith({ search: '?id=passed-a/avocado.png' });
+    expect(push).toHaveBeenCalledWith({ search: '?id=passed-a%2Favocado.png' });
   });
 
   test('a "Show N more" that stays leaves focus and the highlight', () => {
