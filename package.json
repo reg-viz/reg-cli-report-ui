@@ -9,6 +9,7 @@
     "build-storybook": "storybook build",
     "build:source": "pnpm vite:source build",
     "build:worker": "pnpm vite:worker build",
+    "check:dist": "node scripts/check-dist-browsers.js",
     "clean": "rimraf dist",
     "dev": "pnpm run \"/^dev:(source|worker)$/\"",
     "dev:huge": "VITE_ENABLED_HUGE=true pnpm dev",
