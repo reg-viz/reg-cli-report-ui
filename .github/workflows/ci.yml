@@ -2,7 +2,8 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # Renovate automerges by pushing its branch to main once the required checks pass on it.
+    branches: [main, 'renovate/**']
   pull_request:
     types: [opened, synchronize]
 
@@ -54,6 +55,7 @@ jobs:
           persist-credentials: false
       - uses: $/.github/actions/setup
       - run: pnpm build
+      - run: pnpm check:dist
 
   verify:
     runs-on: ubuntu-latest
