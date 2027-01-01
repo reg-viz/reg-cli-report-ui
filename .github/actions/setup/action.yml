@@ -4,7 +4,7 @@ description: Install Node.js and pnpm with mise, then install dependencies.
 runs:
   using: 'composite'
   steps:
-    - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+    - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
       with:
         version: 2026.12.3
 
